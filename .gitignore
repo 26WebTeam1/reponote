@@ -1,6 +1,8 @@
 .gradle/
 build/
 .env
+.env.*
+!.env.example
 .idea/
 *.log
 node_modules/

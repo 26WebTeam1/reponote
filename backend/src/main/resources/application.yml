@@ -1,0 +1,17 @@
+server:
+  address: 127.0.0.1
+  port: ${PORT:18081}
+spring:
+  application:
+    name: reponote-project-crud
+  datasource:
+    url: ${DB_URL:jdbc:mariadb://localhost:3306/reponote_crud_test}
+    username: ${DB_USERNAME:reponote_test}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

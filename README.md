@@ -35,15 +35,9 @@ Copy-Item .env.example .env
 
 ## URL
 
-- GitHub: [26WebTeam1/reponote](https://github.com/26WebTeam1/reponote)
-- Frontend 로컬: [http://127.0.0.1:5173](http://127.0.0.1:5173)
-- Backend 로컬: [http://127.0.0.1:18081](http://127.0.0.1:18081)
-- Swagger UI: [http://127.0.0.1:18081/swagger-ui/index.html](http://127.0.0.1:18081/swagger-ui/index.html)
-- 배포 URL: 배포 후 추가 예정
+[https://reponote-forked.vercel.app/](https://reponote-forked.vercel.app/)
 
 ## 담당 기능
 
-| 팀원 | 담당 기능 |
-| --- | --- |
-| 김원진 (22100159) | AI 분석·결과 관리·파일 처리 및 관련 화면 연동 |
-| 기수영 (22100063) | 기본 로그인·회원·프로젝트 JPA CRUD·검색 및 관련 화면 연동 |
+- 프론트엔드 데모 구현
+- 백엔드 기본 API 구현

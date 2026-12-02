@@ -2,6 +2,8 @@ server:
   address: 127.0.0.1
   port: ${PORT:18081}
 spring:
+  config:
+    import: "optional:file:./.env[.properties],optional:file:./backend/.env[.properties]"
   application:
     name: reponote-project-crud
   datasource:

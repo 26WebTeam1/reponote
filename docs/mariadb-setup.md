@@ -23,7 +23,9 @@ DB_PASSWORD=실제_비밀번호
 
 run.ps1은 .env를 읽고 Gradle bootRun을 실행합니다. 비밀번호를 출력하지 않습니다. `.env` 없이 운영체제 환경변수·배포 서비스의 Environment 설정으로 세 값을 제공해도 됩니다. 기본 로컬 포트는 18081이며 PORT로 변경할 수 있습니다.
 
-IDE에서 직접 실행할 때는 Run Configuration의 Environment variables에 세 값을 넣으세요. Spring Boot가 .env를 자동으로 읽는 것은 아니므로 .env 사용 시 run.ps1로 실행하세요.
+Spring Boot 설정에서 프로젝트 루트 또는 backend 작업 디렉터리의 `backend/.env`를 읽도록 구성했습니다. IntelliJ에서는 `RepoNote Backend` 실행 구성을 사용하면 됩니다. 운영체제 환경변수로 지정한 값이 `.env`보다 우선합니다. `.env`는 `KEY=value` 형식으로 작성하고 값을 따옴표로 감싸지 마세요.
+
+macOS/Linux에서는 `cd backend` 후 `./gradlew bootRun`으로 실행합니다. MariaDB 서버가 먼저 실행 중이어야 합니다.
 
 JPA의 ddl-auto=update는 접속한 DB 안에 테이블을 생성·갱신합니다. DB 자체와 계정·접근 권한까지 만들지는 않습니다. MariaDB JDBC 드라이버가 runtime 의존성으로 포함되어 있습니다.
 

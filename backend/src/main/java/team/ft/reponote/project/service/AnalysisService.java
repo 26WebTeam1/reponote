@@ -2,6 +2,7 @@ package team.ft.reponote.project.service;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import team.ft.reponote.project.dto.AnalysisResponse;
 import team.ft.reponote.project.entity.ProjectAnalysis;
@@ -17,6 +18,7 @@ public class AnalysisService {
         this.analysisRepository = analysisRepository;
     }
 
+    @Transactional(readOnly = true)
     public AnalysisResponse getAnalysis(Long id) {
         ProjectAnalysis analysis = analysisRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(

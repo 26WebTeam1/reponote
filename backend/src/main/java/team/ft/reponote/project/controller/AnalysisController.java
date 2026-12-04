@@ -41,4 +41,11 @@ public class AnalysisController {
     ) {
         return analysisService.getAnalysesByProject(projectId);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteAnalysis(@PathVariable Long id) {
+        analysisService.deleteAnalysis(id);
+
+        return ResponseEntity.noContent().build();
+    }
 }

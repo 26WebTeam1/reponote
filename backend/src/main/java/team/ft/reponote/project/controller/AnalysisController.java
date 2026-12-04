@@ -1,11 +1,13 @@
 package team.ft.reponote.project.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import team.ft.reponote.project.dto.AnalysisRequest;
 import team.ft.reponote.project.dto.AnalysisResponse;
 import team.ft.reponote.project.service.AnalysisService;
+
+import java.net.URI;
 
 @RestController
 @RequestMapping("/api/analyses")
@@ -19,5 +21,16 @@ public class AnalysisController {
     @GetMapping("/{id}")
     public AnalysisResponse getAnalysis(@PathVariable Long id) {
         return analysisService.getAnalysis(id);
+    }
+
+    @PostMapping
+    public ResponseEntity<AnalysisResponse> createAnalysis(
+            @Valid @RequestBody AnalysisRequest request
+    ) {
+        AnalysisResponse result = analysisService.createAnalysis(request);
+
+        return ResponseEntity
+                .created(URI.create("/api/analyses/" + result.id()))
+                .body(result);
     }
 }

@@ -1,0 +1,128 @@
+[
+  {
+    "scenario": "create",
+    "method": "POST",
+    "path": "/api/projects",
+    "expected": 201,
+    "actual": 201,
+    "body": "{\"id\":2,\"name\":\"Report Verification\",\"description\":\"Temporary evidence\",\"repositoryUrl\":\"https://github.com/example/report\",\"createdAt\":\"2026-11-30T17:41:23.5167286\"}",
+    "pass": true
+  },
+  {
+    "scenario": "list",
+    "method": "GET",
+    "path": "/api/projects",
+    "expected": 200,
+    "actual": 200,
+    "body": "[{\"id\":2,\"name\":\"Report Verification\",\"description\":\"Temporary evidence\",\"repositoryUrl\":\"https://github.com/example/report\",\"createdAt\":\"2026-11-30T17:41:23.516729\"},{\"id\":1,\"name\":\"RepoNote\",\"description\":\"프로젝트를 기록하고 면접을 준비하는 서비스\",\"repositoryUrl\":\"https://github.com/example/reponote\",\"createdAt\":\"2026-11-30T17:40:50.53641\"}]",
+    "pass": true
+  },
+  {
+    "scenario": "get",
+    "method": "GET",
+    "path": "/api/projects/2",
+    "expected": 200,
+    "actual": 200,
+    "body": "{\"id\":2,\"name\":\"Report Verification\",\"description\":\"Temporary evidence\",\"repositoryUrl\":\"https://github.com/example/report\",\"createdAt\":\"2026-11-30T17:41:23.516729\"}",
+    "pass": true
+  },
+  {
+    "scenario": "search",
+    "method": "GET",
+    "path": "/api/projects?keyword=verification",
+    "expected": 200,
+    "actual": 200,
+    "body": "[{\"id\":2,\"name\":\"Report Verification\",\"description\":\"Temporary evidence\",\"repositoryUrl\":\"https://github.com/example/report\",\"createdAt\":\"2026-11-30T17:41:23.516729\"}]",
+    "pass": true
+  },
+  {
+    "scenario": "update",
+    "method": "PUT",
+    "path": "/api/projects/2",
+    "expected": 200,
+    "actual": 200,
+    "body": "{\"id\":2,\"name\":\"Report Updated\",\"description\":\"Temporary evidence\",\"repositoryUrl\":\"https://github.com/example/report\",\"createdAt\":\"2026-11-30T17:41:23.516729\"}",
+    "pass": true
+  },
+  {
+    "scenario": "read-after-update",
+    "method": "GET",
+    "path": "/api/projects/2",
+    "expected": 200,
+    "actual": 200,
+    "body": "{\"id\":2,\"name\":\"Report Updated\",\"description\":\"Temporary evidence\",\"repositoryUrl\":\"https://github.com/example/report\",\"createdAt\":\"2026-11-30T17:41:23.516729\"}",
+    "pass": true
+  },
+  {
+    "scenario": "note-create",
+    "method": "POST",
+    "path": "/api/projects/2/notes",
+    "expected": 201,
+    "actual": 201,
+    "body": "{\"id\":1,\"content\":\"Report note\"}",
+    "pass": true
+  },
+  {
+    "scenario": "notes-list",
+    "method": "GET",
+    "path": "/api/projects/2/notes",
+    "expected": 200,
+    "actual": 200,
+    "body": "[{\"id\":1,\"content\":\"Report note\"}]",
+    "pass": true
+  },
+  {
+    "scenario": "invalid-input",
+    "method": "POST",
+    "path": "/api/projects",
+    "expected": 400,
+    "actual": 400,
+    "body": "{\"code\":\"VALIDATION_ERROR\",\"message\":\"입력값을 확인하세요.\",\"fieldErrors\":{\"repositoryUrl\":\"https://github.com/owner/repository 형식으로 입력하세요.\",\"name\":\"공백일 수 없습니다\"}}",
+    "pass": true
+  },
+  {
+    "scenario": "invalid-id",
+    "method": "GET",
+    "path": "/api/projects/not-a-number",
+    "expected": 400,
+    "actual": 400,
+    "body": "{\"code\":\"INVALID_REQUEST\",\"message\":\"JSON 본문 또는 경로 값 형식을 확인하세요.\",\"fieldErrors\":{}}",
+    "pass": true
+  },
+  {
+    "scenario": "openapi",
+    "method": "GET",
+    "path": "/v3/api-docs",
+    "expected": 200,
+    "actual": 200,
+    "body": "{\"openapi\":\"3.1.0\",\"info\":{\"title\":\"OpenAPI definition\",\"version\":\"v0\"},\"servers\":[{\"url\":\"http://127.0.0.1:18082\",\"description\":\"Generated server url\"}],\"tags\":[{\"name\":\"Project\",\"description\":\"로그인 없이 테스트하는 프로젝트 CRUD\"}],\"paths\":{\"/api/projects/{id}\":{\"get\":{\"tags\":[\"Project\"],\"summary\":\"프로젝트 단건 조회\",\"operationId\":\"get\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\",\"format\":\"int64\"}}],\"responses\":{\"200\":{\"description\":\"OK\",\"content\":{\"*/*\":{\"schema\":{\"$ref\":\"#/components/schemas/ProjectResponse\"}}}}}},\"put\":{\"tags\":[\"Project\"],\"summary\":\"프로젝트 전체 수정\",\"operationId\":\"update\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\",\"format\":\"int64\"}}],\"requestBody\":{\"content\":{\"application/json\":{\"schema\":{\"$ref\":\"#/components/schemas/ProjectRequest\"}}},\"required\":true},\"responses\":{\"200\":{\"description\":\"OK\",\"content\":{\"*/*\":{\"schema\":{\"$ref\":\"#/components/schemas/ProjectResponse\"}}}}}},\"delete\":{\"tags\":[\"Project\"],\"summary\":\"프로젝트 삭제 (연결된 메모도 삭제)\",\"operationId\":\"delete\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\",\"format\":\"int64\"}}],\"responses\":{\"204\":{\"description\":\"프로젝트 및 종속 메모 삭제 완료\"}}}},\"/api/projects\":{\"get\":{\"tags\":[\"Project\"],\"summary\":\"프로젝트 목록 / 이름 검색\",\"operationId\":\"list\",\"parameters\":[{\"name\":\"keyword\",\"in\":\"query\",\"required\":false,\"schema\":{\"type\":\"string\"}}],\"responses\":{\"200\":{\"description\":\"OK\",\"content\":{\"*/*\":{\"schema\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/components/schemas/ProjectResponse\"}}}}}}},\"post\":{\"tags\":[\"Project\"],\"summary\":\"프로젝트 등록\",\"operationId\":\"create\",\"requestBody\":{\"content\":{\"application/json\":{\"schema\":{\"$ref\":\"#/components/schemas/ProjectRequest\"}}},\"required\":true},\"responses\":{\"201\":{\"description\":\"프로젝트 생성 완료\",\"content\":{\"*/*\":{\"schema\":{\"$ref\":\"#/components/schemas/ProjectResponse\"}}}}}}},\"/api/projects/{id}/notes\":{\"get\":{\"tags\":[\"Project\"],\"summary\":\"프로젝트 메모 목록\",\"operationId\":\"notes\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\",\"format\":\"int64\"}}],\"responses\":{\"200\":{\"description\":\"OK\",\"content\":{\"*/*\":{\"schema\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/components/schemas/NoteResponse\"}}}}}}},\"post\":{\"tags\":[\"Project\"],\"summary\":\"프로젝트 메모 추가\",\"operationId\":\"addNote\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\",\"format\":\"int64\"}}],\"requestBody\":{\"content\":{\"application/json\":{\"schema\":{\"$ref\":\"#/components/schemas/NoteRequest\"}}},\"required\":true},\"responses\":{\"201\":{\"description\":\"메모 생성 완료\",\"content\":{\"*/*\":{\"schema\":{\"$ref\":\"#/components/schemas/NoteResponse\"}}}}}}}},\"components\":{\"schemas\":{\"ProjectRequest\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"example\":\"RepoNote\",\"maxLength\":100,\"minLength\":0},\"description\":{\"type\":\"string\",\"example\":\"프로젝트를 기록하고 면접을 준비하는 서비스\",\"maxLength\":2000,\"minLength\":0},\"repositoryUrl\":{\"type\":\"string\",\"example\":\"https://github.com/example/reponote\",\"maxLength\":300,\"minLength\":0,\"pattern\":\"https://github\\\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?\"}},\"required\":[\"description\",\"name\",\"repositoryUrl\"]},\"ProjectResponse\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"format\":\"int64\"},\"name\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"repositoryUrl\":{\"type\":\"string\"},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}}},\"NoteRequest\":{\"type\":\"object\",\"properties\":{\"content\":{\"type\":\"string\",\"example\":\"Controller → Service → Repository의 역할을 정리했다.\",\"maxLength\":2000,\"minLength\":0}},\"required\":[\"content\"]},\"NoteResponse\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"format\":\"int64\"},\"content\":{\"type\":\"string\"}}}}}}",
+    "pass": true
+  },
+  {
+    "scenario": "swagger-ui",
+    "method": "GET",
+    "path": "/swagger-ui/index.html",
+    "expected": 200,
+    "actual": 200,
+    "body": "<!-- HTML for static distribution bundle build -->\n<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Swagger UI</title>\n    <link rel=\"stylesheet\" type=\"text/css\" href=\"./swagger-ui.css\" />\n    <link rel=\"stylesheet\" type=\"text/css\" href=\"index.css\" />\n    <link rel=\"icon\" type=\"image/png\" href=\"./favicon-32x32.png\" sizes=\"32x32\" />\n    <link rel=\"icon\" type=\"image/png\" href=\"./favicon-16x16.png\" sizes=\"16x16\" />\n  </head>\n\n  <body>\n    <div id=\"swagger-ui\"></div>\n    <script src=\"./swagger-ui-bundle.js\" charset=\"UTF-8\"> </script>\n    <script src=\"./swagger-ui-standalone-preset.js\" charset=\"UTF-8\"> </script>\n    <script src=\"./swagger-initializer.js\" charset=\"UTF-8\"> </script>\n  </body>\n</html>\n",
+    "pass": true
+  },
+  {
+    "scenario": "delete",
+    "method": "DELETE",
+    "path": "/api/projects/2",
+    "expected": 204,
+    "actual": 204,
+    "body": [],
+    "pass": true
+  },
+  {
+    "scenario": "read-after-delete",
+    "method": "GET",
+    "path": "/api/projects/2",
+    "expected": 404,
+    "actual": 404,
+    "body": "{\"code\":\"PROJECT_NOT_FOUND\",\"message\":\"프로젝트를 찾을 수 없습니다. id=2\",\"fieldErrors\":{}}",
+    "pass": true
+  }
+]

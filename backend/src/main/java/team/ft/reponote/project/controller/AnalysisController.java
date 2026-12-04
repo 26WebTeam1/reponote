@@ -8,6 +8,7 @@ import team.ft.reponote.project.dto.AnalysisResponse;
 import team.ft.reponote.project.service.AnalysisService;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/analyses")
@@ -32,5 +33,12 @@ public class AnalysisController {
         return ResponseEntity
                 .created(URI.create("/api/analyses/" + result.id()))
                 .body(result);
+    }
+
+    @GetMapping
+    public List<AnalysisResponse> getAnalysesByProject(
+            @RequestParam Long projectId
+    ) {
+        return analysisService.getAnalysesByProject(projectId);
     }
 }

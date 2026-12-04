@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="team.ft.reponote.ProjectApiIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-30T08:35:46.863Z" hostname="NOAH" time="1.832">
+  <properties/>
+  <testcase name="invalidInputDoesNotWriteAndMissingProjectsReturn404()" classname="team.ft.reponote.ProjectApiIntegrationTest" time="1.357"/>
+  <testcase name="swaggerDocumentsAllCrudRoutesWithoutLogin()" classname="team.ft.reponote.ProjectApiIntegrationTest" time="0.312"/>
+  <testcase name="anonymousCrudSearchAndCascadeDelete()" classname="team.ft.reponote.ProjectApiIntegrationTest" time="0.159"/>
+  <system-out><![CDATA[17:35:41.555 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [team.ft.reponote.ProjectApiIntegrationTest]: ProjectApiIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+17:35:41.695 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration team.ft.reponote.RepoNoteApplication for test class team.ft.reponote.ProjectApiIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.7)
+
+2026-11-30T17:35:42.219+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] t.ft.reponote.ProjectApiIntegrationTest  : Starting ProjectApiIntegrationTest using Java 21.0.11 with PID 34892 (started by tndud in C:\dev\WebProgramming\FT_Test2\backend)
+2026-11-30T17:35:42.222+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] t.ft.reponote.ProjectApiIntegrationTest  : The following 1 profile is active: "test"
+2026-11-30T17:35:42.995+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-30T17:35:43.073+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 64 ms. Found 1 JPA repository interface.
+2026-11-30T17:35:43.645+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-30T17:35:43.743+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.33.Final
+2026-11-30T17:35:43.796+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-30T17:35:44.117+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-30T17:35:44.155+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-30T17:35:44.377+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:projecttest user=SA
+2026-11-30T17:35:44.379+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-30T17:35:44.428+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-30T17:35:45.359+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-30T17:35:45.423+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-30T17:35:46.810+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-30T17:35:46.811+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-30T17:35:46.812+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-30T17:35:46.847+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] t.ft.reponote.ProjectApiIntegrationTest  : Started ProjectApiIntegrationTest in 4.977 seconds (process running for 6.19)
+2026-11-30T17:35:46.850+09:00  WARN 34892 --- [reponote-project-crud] [    Test worker] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-11-30T17:35:46.851+09:00  WARN 34892 --- [reponote-project-crud] [    Test worker] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-11-30T17:35:48.462+09:00  INFO 34892 --- [reponote-project-crud] [    Test worker] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 204 ms
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\tndud\.gradle\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.17.8\f09415827a71be7ed621c7bd02550678f28bc81c\byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

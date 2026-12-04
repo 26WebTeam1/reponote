@@ -1,7 +1,12 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
-import DemoApp from "./DemoApp";
 import "./style.css";
+const App =
+  import.meta.env.VITE_DEMO === "true"
+    ? lazy(() => import("./DemoApp"))
+    : lazy(() => import("./LiveApp"));
 createRoot(document.getElementById("root")).render(
-  <DemoApp />,
+  <Suspense fallback={<main className="narrow">불러오는 중…</main>}>
+    <App />
+  </Suspense>,
 );

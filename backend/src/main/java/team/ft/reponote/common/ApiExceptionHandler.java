@@ -9,7 +9,13 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
+@org.springframework.core.annotation.Order(org.springframework.core.Ordered.HIGHEST_PRECEDENCE)
 public class ApiExceptionHandler {
+    @ExceptionHandler(team.ft.reponote.common.error.Problem.class)
+    public ResponseEntity<ApiError> problem(team.ft.reponote.common.error.Problem error) {
+        return ResponseEntity.status(error.status)
+                .body(new ApiError(error.code, error.getMessage(), Map.of()));
+    }
     public record ApiError(String code, String message, Map<String, String> fieldErrors) {}
 
     @ExceptionHandler(ProjectNotFoundException.class)

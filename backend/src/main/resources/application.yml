@@ -6,6 +6,14 @@ spring:
     import: "optional:file:./.env[.properties],optional:file:./backend/.env[.properties]"
   application:
     name: reponote-project-crud
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${GITHUB_CLIENT_ID:unconfigured}
+            client-secret: ${GITHUB_CLIENT_SECRET:unconfigured}
+            scope: read:user,repo
   datasource:
     url: ${DB_URL:jdbc:mariadb://localhost:3306/reponote_crud_test}
     username: ${DB_USERNAME:reponote_test}
@@ -17,3 +25,17 @@ spring:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  token-key: ${TOKEN_ENCRYPTION_KEY:}
+  ai:
+    base-url: ${AI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:gpt-4o-mini}
+    structured: ${AI_STRUCTURED:true}
+    max-output-tokens: ${AI_MAX_OUTPUT_TOKENS:8000}
+  analysis:
+    max-files: ${ANALYSIS_MAX_FILES:40}
+    max-input-chars: ${ANALYSIS_MAX_INPUT_CHARS:120000}
+    max-file-bytes: ${ANALYSIS_MAX_FILE_BYTES:50000}
+    max-commits: ${ANALYSIS_MAX_COMMITS:30}

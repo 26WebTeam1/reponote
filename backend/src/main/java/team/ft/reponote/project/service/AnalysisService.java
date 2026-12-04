@@ -78,4 +78,15 @@ public class AnalysisService {
 
         return responses;
     }
+
+    @Transactional
+    public void deleteAnalysis(Long id) {
+        ProjectAnalysis analysis = analysisRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "분석 결과를 찾을 수 없습니다."
+                ));
+
+        analysisRepository.delete(analysis);
+    }
 }

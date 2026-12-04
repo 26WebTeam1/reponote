@@ -11,6 +11,9 @@ import team.ft.reponote.project.entity.ProjectAnalysis;
 import team.ft.reponote.project.repository.ProjectAnalysisRepository;
 import team.ft.reponote.project.repository.ProjectRepository;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 public class AnalysisService {
     private final ProjectAnalysisRepository analysisRepository;
@@ -52,5 +55,27 @@ public class AnalysisService {
         ProjectAnalysis saved = analysisRepository.save(analysis);
 
         return AnalysisResponse.from(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AnalysisResponse> getAnalysesByProject(Long projectId) {
+        if (!projectRepository.existsById(projectId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "프로젝트를 찾을 수 없습니다."
+            );
+        }
+
+        List<ProjectAnalysis> analyses =
+                analysisRepository
+                        .findByProject_IdOrderByCreatedAtDesc(projectId);
+
+        List<AnalysisResponse> responses = new ArrayList<>();
+
+        for (ProjectAnalysis analysis : analyses) {
+            responses.add(AnalysisResponse.from(analysis));
+        }
+
+        return responses;
     }
 }

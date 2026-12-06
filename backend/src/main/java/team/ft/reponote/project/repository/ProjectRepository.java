@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import team.ft.reponote.project.entity.Project;
 
 public interface ProjectRepository extends JpaRepository<Project, Long> {
+    java.util.Optional<Project> findByUserIdAndRepositoryUrlIgnoreCase(long userId, String repositoryUrl);
     List<Project> findByUserIdOrderByIdDesc(long userId);
     @org.springframework.data.jpa.repository.Query("select p from Project p where p.id=:id and p.user.id=:userId")
     java.util.Optional<Project> owned(@org.springframework.data.repository.query.Param("userId") long userId,

@@ -169,7 +169,8 @@ function RepositoryPicker({ projects, onDone, onLogout, loggingOut, login }) {
             <div className="repo-results">
               {items.map((r) => {
                 const exists = projects.some(
-                  (p) => p.owner === r.owner.login && p.title === r.name,
+                  (p) => p.repositoryUrl?.replace(/\/+$/, "").toLowerCase() ===
+                    `https://github.com/${r.full_name}`.toLowerCase(),
                 );
                 return (
                   <label className="repo-option" key={r.id}>

@@ -289,7 +289,7 @@ function ProjectCards({ projects, refresh, onError }) {
     if (!keyword.trim()) { setSearchIds(null); return; }
     setSearching(true);
     try {
-      setSearchIds((await projectApi.list(keyword.trim())).map((p) => p.id));
+      setSearchIds((await projectApi.list(keyword.trim())).map((p) => String(p.id)));
     } catch (e) { onError(e.message); }
     finally { setSearching(false); }
   }
@@ -676,7 +676,7 @@ export default function LiveApp() {
   async function refresh() {
     const me = await request("/me");
     setProfile(me.authenticated ? me.profile : null);
-    if (me.authenticated) setProjects(await request("/projects"));
+    if (me.authenticated) setProjects(await request("/workspace/projects"));
     else setProjects([]);
   }
   useEffect(() => {
@@ -689,7 +689,7 @@ export default function LiveApp() {
     let active = true;
     const t = setInterval(
       () =>
-        request("/projects")
+        request("/workspace/projects")
           .then((p) => {
             if (active) setProjects(p);
           })

@@ -14,7 +14,8 @@ public class AnalysisJob {
   @Column(name = "id", length = 36)
   private String id;
 
-  @Column(name = "project_id", nullable = false, length = 36)
+  @Convert(converter = team.ft.reponote.project.entity.ProjectIdConverter.class)
+  @Column(name = "project_id", nullable = false)
   private String projectId;
 
   @Column(name = "status", nullable = false, length = 30)

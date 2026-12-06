@@ -11,7 +11,12 @@ import team.ft.reponote.project.repository.ProjectRepository;
 @Service
 @Transactional(readOnly = true)
 public class ProjectService {
+    public java.util.Map<String, Object> findForAnalysis(String id) {
+        return find(ProjectRepository.parseId(id)).toAnalysisData();
+    }
     private final ProjectRepository projects;
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entities;
 
     public ProjectService(ProjectRepository projects) {
         this.projects = projects;
@@ -30,7 +35,14 @@ public class ProjectService {
 
     @Transactional
     public ProjectResponse create(ProjectRequest input) {
+        return create(input, null);
+    }
+
+    @Transactional
+    public ProjectResponse create(ProjectRequest input, Long userId) {
         Project project = new Project(input.name(), input.description(), input.repositoryUrl());
+        if (userId != null)
+            project.assignOwner(entities.getReference(team.ft.reponote.user.entity.User.class, userId));
         return ProjectResponse.from(projects.save(project));
     }
 

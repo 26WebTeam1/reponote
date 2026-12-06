@@ -32,8 +32,10 @@ public class ProjectController {
     @PostMapping
     @Operation(summary = "프로젝트 등록")
     @ApiResponse(responseCode = "201", description = "프로젝트 생성 완료")
-    public ResponseEntity<ProjectResponse> create(@Valid @RequestBody ProjectRequest input) {
-        ProjectResponse result = projects.create(input);
+    public ResponseEntity<ProjectResponse> create(@Valid @RequestBody ProjectRequest input,
+            jakarta.servlet.http.HttpSession session) {
+        Object owner = session.getAttribute("userId");
+        ProjectResponse result = projects.create(input, owner instanceof Number n ? n.longValue() : null);
         return ResponseEntity.created(URI.create("/api/projects/" + result.id())).body(result);
     }
 

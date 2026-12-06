@@ -24,12 +24,42 @@ class ProjectApiIntegrationTest {
     @Autowired ObjectMapper json;
     @Autowired ProjectRepository projects;
     @Autowired JdbcTemplate db;
-
-    @BeforeEach
-    void clean() { projects.deleteAll(); }
+    @Autowired team.ft.reponote.analysis.service.AnalysisJobService jobs;
 
     @Test
-    void anonymousCrudSearchAndCascadeDelete() throws Exception {
+    @org.springframework.transaction.annotation.Transactional
+    void ownedProjectCanStartAnalysisButOtherUsersCannot() throws Exception {
+        db.update("insert into users(id,github_id,login,nickname,access_token,profile_ready,created_at) values(101,101,'owner','owner','unused',false,CURRENT_TIMESTAMP)");
+        String response = mvc.perform(post("/api/projects").sessionAttr("userId", 101L)
+                .contentType("application/json").content(body("Owned")))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String id = json.readTree(response).path("id").asText();
+        assertThat(projects.findOwned(101, id)).containsEntry("repo_name", "reponote");
+        String jobId = jobs.start(101, id);
+        assertThat(jobs.start(101, id)).isEqualTo(jobId);
+        assertThat(jobs.get(101, jobId)).containsEntry("status", "QUEUED");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> projects.findOwned(102, id))
+                .isInstanceOf(team.ft.reponote.common.error.Problem.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jobs.start(102, id))
+                .isInstanceOf(team.ft.reponote.common.error.Problem.class);
+    }
+
+    @BeforeEach
+    void clean() {
+        mvc = org.springframework.test.web.servlet.setup.MockMvcBuilders
+            .webAppContextSetup(context)
+            .apply(org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity())
+            .defaultRequest(get("/")
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("test"))
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
+            .build();
+        projects.deleteAll();
+    }
+
+    @Autowired org.springframework.web.context.WebApplicationContext context;
+
+    @Test
+    void authenticatedCrudSearchAndCascadeDelete() throws Exception {
         long id = create("RepoNote");
         create("Other");
         mvc.perform(get("/api/projects"))

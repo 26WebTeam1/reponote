@@ -17,7 +17,8 @@ public class Image {
   @Column(name = "user_id", nullable = false)
   private long userId;
 
-  @Column(name = "project_id", length = 36)
+  @Convert(converter = team.ft.reponote.project.entity.ProjectIdConverter.class)
+  @Column(name = "project_id")
   private String projectId;
 
   @Column(name = "image_kind", nullable = false, length = 20)

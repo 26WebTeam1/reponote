@@ -83,7 +83,9 @@ public class AnalysisValidator {
     for (JsonNode edge : payload.path("architecture").path("edges"))
       if (!nodeIds.contains(edge.path("source").asText())
           || !nodeIds.contains(edge.path("target").asText()))
-        throw Problem.invalid("아키텍처 연결 대상이 없습니다.");
+        throw Problem.invalid("아키텍처 연결 대상이 없습니다: source=" + edge.path("source").asText()
+            + ", target=" + edge.path("target").asText()
+            + ". source와 target에는 다음 nodes.id만 사용할 수 있습니다: " + new TreeSet<>(nodeIds));
     for (JsonNode feature : payload.path("contributions")) {
       for (String field : List.of("title", "summary", "technical")) {
         String text = normalize(feature.path(field).asText());

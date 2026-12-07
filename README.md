@@ -33,6 +33,11 @@ Copy-Item .env.example .env
 
 자세한 설정은 [MariaDB 환경변수 설정 안내](docs/mariadb-setup.md)를 참고하세요.
 
+FT_Test2는 `ft2_` 전용 테이블을 사용합니다. 최초 실행 전
+[전용 테이블 생성 SQL](backend/schema-ft2.sql)을 적용하세요.
+[테이블 관계와 검증 방법](docs/test2-database.md)을 확인할 수 있습니다.
+서버는 `ddl-auto: validate`로 구조를 검사하며 기존 FT_team 테이블을 변경하지 않습니다.
+
 ## URL
 
 [https://reponote-forked.vercel.app/](https://reponote-forked.vercel.app/)

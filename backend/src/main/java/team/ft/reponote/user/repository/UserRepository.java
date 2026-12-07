@@ -21,7 +21,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
   // Atomic OAuth upsert preserves concurrent login and existing profile settings.
   @Modifying(flushAutomatically = true, clearAutomatically = true)
   @Query(value = """
-      INSERT INTO users(github_id,login,nickname,avatar_url,access_token,refresh_token,token_expires_at,profile_ready,created_at)
+      INSERT INTO ft2_users(github_id,login,nickname,avatar_url,access_token,refresh_token,token_expires_at,profile_ready,created_at)
       VALUES(:githubId,:login,:login,:avatar,:access,:refresh,:expires,false,CURRENT_TIMESTAMP)
       ON DUPLICATE KEY UPDATE login=VALUES(login),avatar_url=VALUES(avatar_url),
       access_token=VALUES(access_token),refresh_token=VALUES(refresh_token),

@@ -7,3 +7,6 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+app:
+  analysis:
+    worker-enabled: false

@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.util.*;
 
 @Entity
-@Table(name = "image_contents")
+@Table(name = "ft2_image_contents")
 public class ImageContent {
   @Id
   @Column(name = "image_id", length = 36)
@@ -16,6 +16,7 @@ public class ImageContent {
 
   @OneToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "image_id", insertable = false, updatable = false)
+  @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
   private team.ft.reponote.image.entity.Image image;
 
   protected ImageContent() {}

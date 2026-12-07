@@ -29,7 +29,7 @@ class RepositoryImportApiTest {
  @Autowired ObjectMapper json;
  @MockitoBean GitHubClient github;
  @BeforeEach void setup() throws Exception {
-  db.update("insert into users(id,github_id,login,nickname,access_token,profile_ready,created_at) values(901,901,'owner','owner','unused',true,CURRENT_TIMESTAMP)");
+  db.update("insert into ft2_users(id,github_id,login,nickname,access_token,profile_ready,created_at) values(901,901,'owner','owner','unused',true,CURRENT_TIMESTAMP)");
   when(github.repositories(901)).thenReturn(List.of(json.readTree("{\"full_name\":\"owner/repo\",\"name\":\"repo\",\"description\":null}")));
  }
  @Test void registersAndQueuesOnceEvenOnRetry() throws Exception {
@@ -41,14 +41,14 @@ class RepositoryImportApiTest {
        .andExpect(jsonPath("$.projectIds.length()").value(1)).andReturn().getResponse().getContentAsString();
    if(first==null) first=response; else assertThat(response).isEqualTo(first);
   }
-  assertThat(db.queryForObject("select count(*) from projects where user_id=901",Long.class)).isEqualTo(1);
-  assertThat(db.queryForObject("select count(*) from analysis_jobs j join projects p on p.id=j.project_id where p.user_id=901 and j.status='QUEUED'",Long.class)).isEqualTo(1);
+  assertThat(db.queryForObject("select count(*) from ft2_projects where user_id=901",Long.class)).isEqualTo(1);
+  assertThat(db.queryForObject("select count(*) from ft2_analysis_jobs j join ft2_projects p on p.id=j.project_id where p.user_id=901 and j.status='QUEUED'",Long.class)).isEqualTo(1);
  }
  @Test void rejectsUnauthorizedRepositoryWithoutCreatingProject() throws Exception {
   mvc.perform(post("/api/projects/import").with(user("test")).with(csrf()).sessionAttr("userId",901L)
     .contentType("application/json").content("{\"repositories\":[{\"owner\":\"other\",\"name\":\"repo\"}]}"))
     .andExpect(status().isForbidden());
-  assertThat(db.queryForObject("select count(*) from projects where user_id=901",Long.class)).isZero();
+  assertThat(db.queryForObject("select count(*) from ft2_projects where user_id=901",Long.class)).isZero();
  }
  @Test void validatesSelectionAndRequiresSession() throws Exception {
   mvc.perform(post("/api/projects/import").with(user("test")).with(csrf()).sessionAttr("userId",901L)

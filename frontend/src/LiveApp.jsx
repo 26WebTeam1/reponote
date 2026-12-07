@@ -53,8 +53,9 @@ function Login() {
     </main>
   );
 }
-function Profile({ profile, onDone, onLogout, loggingOut }) {
+function Profile({ profile, onDone, onRefresh, onLogout, loggingOut }) {
   const [name, setName] = useState(profile.name);
+  const fileInput = useRef(null);
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -98,11 +99,32 @@ function Profile({ profile, onDone, onLogout, loggingOut }) {
         <label>
           프로필 사진
           <input
+            ref={fileInput}
+            disabled={busy}
             type="file"
             accept="image/png,image/jpeg,image/gif"
             onChange={(e) => setFile(e.target.files[0])}
           />
         </label>
+        {profile.photo?.startsWith("/api/images/") && (
+          <button type="button" className="btn soft" disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              setError("");
+              try {
+                await request("/images/profile", { method: "DELETE" });
+                setFile(null);
+                if (fileInput.current) fileInput.current.value = "";
+                await onRefresh();
+              } catch (e) {
+                setError(e.message);
+              } finally {
+                setBusy(false);
+              }
+            }}>
+            프로필 사진 삭제
+          </button>
+        )}
         <ErrorMessage error={error} />
         <button className="btn primary" disabled={busy || !name.trim()}>
           {busy ? "저장 중…" : "계속하기"}
@@ -724,6 +746,7 @@ export default function LiveApp() {
   else if (!profile.profileReady || page === "setup")
     content = (
       <Profile
+        onRefresh={refresh}
         profile={profile}
         onLogout={logout}
         loggingOut={loggingOut}

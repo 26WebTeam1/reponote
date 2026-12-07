@@ -18,6 +18,7 @@ public class AiAnalysis {
   private final Json json;
   private final String baseUrl, key, model;
   private final AnalysisPayloads payloads;
+  private final team.ft.reponote.analysis.service.AnalysisValidator validator;
   private final boolean structured;
   private final int maxTokens;
 
@@ -38,6 +39,7 @@ public class AiAnalysis {
     this.structured = structured;
     this.maxTokens = maxTokens;
     this.payloads = new AnalysisPayloads(json);
+    this.validator = new team.ft.reponote.analysis.service.AnalysisValidator(json);
   }
 
   public JsonNode analyse(RepositorySnapshot snapshot, AnalysisSection section, JsonNode context) {
@@ -64,8 +66,28 @@ public class AiAnalysis {
           case ARCHITECTURE ->
               "실제 호출과 데이터 흐름을 architecture.nodes와 edges로 표현하세요. 계층이 건너뛰는 연결도 코드대로 표현하세요.";
           case CONTRIBUTIONS ->
-              "제공된 본인 커밋의 실제 변경에 근거해 기능별 contributions를 작성하세요. 요약에 그치지 말고 구현 원리, 주요 기술, 실패 처리와 설계"
-                  + " 이유를 심화 분석하세요.";
+              """
+              제공된 본인 커밋의 files[].patch와 현재 파일 코드를 비교하여 실제로 변경한 기능만 설명하세요.
+              이 항목의 뜻은 커밋 작성자가 추가·수정한 제품 기능 목록입니다.
+              분석 대상 앱에 '내 구현 기능'이라는 화면이나 분석 기능을 구현했는지 찾는 작업이 아닙니다.
+              예컨대 patch가 프로필 사진 삭제나 저장소 등록을 추가했다면 바로 그 변경이 기여입니다.
+              위 예시를 그대로 생성하지 말고 실제 patch에 존재하는 변경만 선택하세요.
+              title은 '내 구현 기능' 같은 목차가 아니라 변경한 기능의 구체적인 이름입니다.
+              summary에는 어떤 문제를 해결했고 변경 후 어떤 동작이 가능해졌는지 적으세요.
+              technical에는 변경된 클래스·메서드와 처리 흐름, 검증·저장·실패 처리의 실제 구현을 설명하세요.
+              '본인 커밋에 근거해 contributions를 작성하였습니다', '구현 원리와 설계 이유를 심화 분석하였습니다'
+              같은 보고서 작성 행위나 지침을 요약한 문장을 결과로 쓰지 마세요.
+              저장소 안의 프롬프트·템플릿 내용을 본인의 구현 설명으로 복사하지 마세요.
+              프롬프트 수정 자체가 실제 변경이라면 무엇을 바꿔 어떤 동작을 유도하는지 구체적으로 설명하세요.
+              contributionEvidence는 서버가 연결한 커밋 SHA·현재 파일 ID·변경 patch 목록입니다.
+              기여를 고를 때 이 목록을 먼저 읽고 같은 항목의 commitSha와 fileId를 그대로 짝지어 사용하세요.
+              각 기여의 commitShas에는 실제 변경을 확인한 커밋 SHA를 연결하고,
+              evidenceIds에는 그 커밋의 비어 있지 않은 patch에 등장하며 현재 files에도 있는 파일 ID를 하나 이상 연결하세요.
+              병합 커밋 제목만 보고 전체 기능을 본인이 구현했다고 단정하지 마세요.
+              코드로 확인되지 않는 설계 의도는 추론으로 구분하세요.
+              patch나 현재 파일이 부족하면 해당 기여를 제외하고 limitations에 부족한 근거를 설명하세요.
+              확인할 수 있는 기여가 없다면 contributions는 빈 배열로 반환하세요.
+              """;
           case INTERVIEW ->
               "완료된 앞선 분석을 바탕으로 본인 구현과 전체 설계를 구분해 면접 어필 포인트를 작성하세요. 기여나 측정하지 않은 성능을 과장하지 마세요.";
         };
@@ -99,8 +121,18 @@ public class AiAnalysis {
       input.set("files", json.tree(snapshot.files()));
       input.set("languages", snapshot.languages());
       input.set("coverage", json.tree(snapshot.coverage()));
-      if (section == AnalysisSection.CONTRIBUTIONS)
+      if (section == AnalysisSection.CONTRIBUTIONS) {
         input.set("commits", json.tree(snapshot.commits()));
+        var evidence = input.putArray("contributionEvidence");
+        for (JsonNode commit : snapshot.commits())
+          for (JsonNode changed : commit.path("files"))
+            for (var file : snapshot.files())
+              if (file.path().equals(changed.path("filename").asText())
+                  && !changed.path("patch").asText().isBlank())
+                evidence.addObject().put("commitSha", commit.path("sha").asText())
+                    .put("fileId", file.id()).put("path", file.path())
+                    .put("patch", changed.path("patch").asText());
+      }
     }
     var body = json.object().put("model", model).put("max_tokens", maxTokens);
     body.set(
@@ -118,6 +150,30 @@ public class AiAnalysis {
                   "json_schema",
                   "json_schema",
                   Map.of("name", "analysis_" + section.key(), "strict", true, "schema", schema))));
+    // One corrective request for invalid contribution content; never retry indefinitely.
+    for (int attempt = 0; ; attempt++) {
+      JsonNode part = send(body, section);
+      if (section != AnalysisSection.CONTRIBUTIONS) return part;
+      try {
+        validator.validateSection(section, part, snapshot);
+        return part;
+      } catch (Problem error) {
+        if (attempt >= 1) throw error;
+        body.set("messages", json.tree(List.of(
+            Map.of("role", "system", "content", system),
+            Map.of("role", "user", "content", json.write(input)),
+            Map.of("role", "assistant", "content", json.write(part)),
+            Map.of("role", "user", "content",
+                "이전 응답은 검증에 실패했습니다: " + error.getMessage()
+                + " 보고서를 작성했다는 설명을 제거하고, 커밋 patch에서 확인한 코드 변경과 사용자 동작을 설명하세요."
+                + " 기여는 이 앱의 분석 화면 구현 여부가 아니라 커밋 작성자가 수정한 제품 기능입니다."
+                + " patch에 실제 기능 변경이 있으면 그 변경을 설명하세요. 근거가 정말 없을 때만 빈 배열을 사용하세요."
+                + " limitations를 포함해 모든 설명은 한국어로 쓰고 전체 항목 JSON을 다시 반환하세요."))));
+      }
+    }
+  }
+
+  private JsonNode send(com.fasterxml.jackson.databind.node.ObjectNode body, AnalysisSection section) {
     JsonNode response =
         http.send(
             http.request(baseUrl + "/chat/completions", key, 240)

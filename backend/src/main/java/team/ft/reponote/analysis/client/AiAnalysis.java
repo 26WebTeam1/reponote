@@ -62,6 +62,7 @@ public class AiAnalysis {
         evidenceIds에는 제공된 files.id만, commitShas에는 제공된 본인 커밋의 전체 SHA만 사용하세요.
         코드 설명은 실제 1-based 줄 범위를 사용하고 concept 이름은 이번 응답의 concepts에 반드시 정의하세요.
         근거가 부족하면 관련 배열을 비우고 limitations에 설명하세요. 개념은 정의와 이 프로젝트의 적용을 자세히 설명하세요.
+        부연 설명이 필요한 개념은 concepts의 name과 동일한 표기로 설명 본문에 자연스럽게 사용하세요. 본문 속 해당 용어에 밑줄과 풀이가 연결됩니다.
         아래 JSON Schema에 맞는 객체 하나만 반환하세요. 코드펜스나 부가 설명은 쓰지 마세요.
         """
             + "\n분석 항목: "

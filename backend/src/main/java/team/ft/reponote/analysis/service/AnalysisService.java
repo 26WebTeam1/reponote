@@ -18,6 +18,7 @@ public class AnalysisService {
   private final ProjectRepository projects;
   private final FeatureWritingRepository writings;
   private final Json json;
+  private final team.ft.reponote.github.client.GitHubClient github;
   private final team.ft.reponote.analysis.repository.AnalysisSectionRepository sections;
 
   public AnalysisService(
@@ -26,13 +27,30 @@ public class AnalysisService {
       ProjectRepository projects,
       FeatureWritingRepository writings,
       Json json,
+      team.ft.reponote.github.client.GitHubClient github,
       team.ft.reponote.analysis.repository.AnalysisSectionRepository sections) {
     this.analyses = analyses;
     this.jobs = jobs;
     this.projects = projects;
     this.writings = writings;
     this.json = json;
+    this.github = github;
     this.sections = sections;
+  }
+
+  public Map<String, String> commitTitle(long userId, String projectId, String sha) {
+    var project = projects.findOwned(userId, projectId);
+    // Only commits belonging to this project's saved analysis versions may be requested.
+    boolean analysed = analyses.findVersions(projectId).stream()
+        .anyMatch(version -> sha.equals(version.get("commit_sha")));
+    if (!analysed) throw Problem.missing();
+    String path = "/repos/"
+        + team.ft.reponote.github.client.GitHubClient.enc(project.get("owner_login").toString())
+        + "/" + team.ft.reponote.github.client.GitHubClient.enc(project.get("repo_name").toString())
+        + "/commits/" + team.ft.reponote.github.client.GitHubClient.enc(sha);
+    String message = github.get(userId, path).path("commit").path("message").asText("");
+    String title = message.lines().findFirst().orElse("").strip();
+    return Map.of("sha", sha, "title", title);
   }
 
   public Map<String, Object> requireRow(long userId, String projectId, String version) {

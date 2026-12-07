@@ -64,7 +64,14 @@ public class AiAnalysis {
               모든 기능에 구현 근거 파일의 evidenceIds를 하나 이상 연결하고, 근거가 없으면 features를 비운 뒤 limitations에 설명하세요.
               """;
           case ARCHITECTURE ->
-              "실제 호출과 데이터 흐름을 architecture.nodes와 edges로 표현하세요. 계층이 건너뛰는 연결도 코드대로 표현하세요.";
+              """
+              실제 호출과 데이터 흐름을 architecture.nodes와 edges로 표현하세요. 계층이 건너뛰는 연결도 코드대로 표현하세요.
+              먼저 nodes에 구성 요소별 고유 id를 정의한 뒤, edges의 source와 target은 그 id를 정확히 복사하세요.
+              source와 target에 노드 title, 클래스명, files.id를 대신 넣지 마세요.
+              연결에 필요한 노드가 빠졌다면 실제 코드 근거가 있는 경우에만 nodes에 추가하세요.
+              확인되지 않는 구성 요소나 연결은 만들지 말고 limitations에 수집 한계를 설명하세요.
+              응답 전에 모든 edge의 source와 target이 nodes.id에 존재하는지 확인하세요.
+              """;
           case CONTRIBUTIONS ->
               """
               제공된 본인 커밋의 files[].patch와 현재 파일 코드를 비교하여 실제로 변경한 기능만 설명하세요.
@@ -150,10 +157,10 @@ public class AiAnalysis {
                   "json_schema",
                   "json_schema",
                   Map.of("name", "analysis_" + section.key(), "strict", true, "schema", schema))));
-    // One corrective request for invalid contribution content; never retry indefinitely.
+    // One corrective request for invalid architecture or contribution content.
     for (int attempt = 0; ; attempt++) {
       JsonNode part = send(body, section);
-      if (section != AnalysisSection.CONTRIBUTIONS) return part;
+      if (section != AnalysisSection.CONTRIBUTIONS && section != AnalysisSection.ARCHITECTURE) return part;
       try {
         validator.validateSection(section, part, snapshot);
         return part;
@@ -165,9 +172,13 @@ public class AiAnalysis {
             Map.of("role", "assistant", "content", json.write(part)),
             Map.of("role", "user", "content",
                 "이전 응답은 검증에 실패했습니다: " + error.getMessage()
-                + " 보고서를 작성했다는 설명을 제거하고, 커밋 patch에서 확인한 코드 변경과 사용자 동작을 설명하세요."
-                + " 기여는 이 앱의 분석 화면 구현 여부가 아니라 커밋 작성자가 수정한 제품 기능입니다."
-                + " patch에 실제 기능 변경이 있으면 그 변경을 설명하세요. 근거가 정말 없을 때만 빈 배열을 사용하세요."
+                + (section == AnalysisSection.ARCHITECTURE
+                    ? " nodes.id와 edges.source/target을 대조하여 잘못된 참조를 수정하세요."
+                      + " 연결을 무조건 삭제하거나 그래프를 비우지 말고 코드로 확인된 구성 요소와 흐름을 보존하세요."
+                      + " 노드 추가도 실제 코드 근거가 있을 때만 허용됩니다."
+                    : " 보고서 작성 행위를 제거하고 커밋 patch에서 확인한 코드 변경과 사용자 동작을 설명하세요."
+                      + " 기여는 분석 화면 구현 여부가 아니라 커밋 작성자가 수정한 제품 기능입니다."
+                      + " 근거가 정말 없을 때만 빈 배열을 사용하세요.")
                 + " limitations를 포함해 모든 설명은 한국어로 쓰고 전체 항목 JSON을 다시 반환하세요."))));
       }
     }

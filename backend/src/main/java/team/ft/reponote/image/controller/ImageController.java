@@ -30,6 +30,12 @@ public class ImageController {
     return images.upload(current.require(session), file, projectId);
   }
 
+  @DeleteMapping("/profile")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteProfile(HttpSession session) {
+    images.deleteProfile(current.require(session));
+  }
+
   @GetMapping("/{id}")
   public ResponseEntity<byte[]> get(HttpSession session, @PathVariable String id) {
     var image = images.get(current.require(session), id);

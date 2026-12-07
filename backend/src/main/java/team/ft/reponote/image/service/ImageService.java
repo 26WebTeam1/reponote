@@ -55,6 +55,9 @@ public class ImageService {
                 .orElse("image")
                 .replaceAll("[\\r\\n\\\\/]", "_");
         if (original.length() > 240) original = original.substring(0, 240);
+        if (projectId == null) {
+          removeProfileImages(userId);
+        }
         images.insert(
             id, userId, projectId, original, "image/" + format, bytes.length, width, height);
         contents.insert(id, bytes);
@@ -63,6 +66,19 @@ public class ImageService {
         reader.dispose();
       }
     }
+  }
+
+  @Transactional
+  public void deleteProfile(long userId) {
+    removeProfileImages(userId);
+  }
+
+  private void removeProfileImages(long userId) {
+    var previous = images.findByUserIdAndImageKindAndProjectIdIsNull(userId, "profile");
+    // Delete child rows first, including images created in the current transaction.
+    for (var image : previous) contents.deleteById(image.getId());
+    images.deleteAll(previous);
+    images.flush();
   }
 
   @Transactional(readOnly = true)

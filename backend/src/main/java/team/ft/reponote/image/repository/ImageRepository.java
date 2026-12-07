@@ -20,6 +20,8 @@ public interface ImageRepository extends JpaRepository<Image, String> {
       @Param("kind") String kind,
       org.springframework.data.domain.Pageable page);
 
+  List<Image> findByUserIdAndImageKindAndProjectIdIsNull(long userId, String imageKind);
+
   Optional<Image> findByIdAndUserId(String id, long userId);
 
   default Optional<String> findLatestId(long userId, String project, String kind) {

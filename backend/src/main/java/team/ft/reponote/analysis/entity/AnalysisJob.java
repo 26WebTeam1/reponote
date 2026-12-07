@@ -8,7 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "analysis_jobs")
+@Table(name = "ft2_analysis_jobs")
 public class AnalysisJob {
   @Id
   @Column(name = "id", length = 36)
@@ -30,7 +30,8 @@ public class AnalysisJob {
   @Column(name = "sha", length = 64)
   private String sha;
 
-  @Column(name = "active_project", unique = true, length = 36)
+  @Convert(converter = team.ft.reponote.project.entity.ProjectIdConverter.class)
+  @Column(name = "active_project", unique = true)
   private String activeProject;
 
   @Column(name = "claim_token", length = 36)
@@ -63,6 +64,7 @@ public class AnalysisJob {
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "project_id", insertable = false, updatable = false)
+  @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
   private team.ft.reponote.project.entity.Project project;
 
   @OneToMany(mappedBy = "job", cascade = CascadeType.REMOVE)

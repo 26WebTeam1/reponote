@@ -3,7 +3,7 @@ package team.ft.reponote.project.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "project_notes")
+@Table(name = "ft2_project_notes")
 public class ProjectNote {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

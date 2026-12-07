@@ -29,7 +29,7 @@ class WorkspaceProjectApiTest {
 
   @Test void returnsOwnedCardsWithAnalysisStateAndStringIds() throws Exception {
     for (long id : new long[]{801,802})
-      db.update("insert into users(id,github_id,login,nickname,access_token,profile_ready,created_at) values(?,?,?,?,'unused',true,CURRENT_TIMESTAMP)",id,id,"owner"+id,"owner"+id);
+      db.update("insert into ft2_users(id,github_id,login,nickname,access_token,profile_ready,created_at) values(?,?,?,?,'unused',true,CURRENT_TIMESTAMP)",id,id,"owner"+id,"owner"+id);
     var project=projects.create(new ProjectRequest("Mine","description","https://github.com/owner801/repo"),801L);
     projects.create(new ProjectRequest("Other","description","https://github.com/owner802/repo"),802L);
     var empty=get("/api/workspace/projects").with(user("test")).sessionAttr("userId",801L);

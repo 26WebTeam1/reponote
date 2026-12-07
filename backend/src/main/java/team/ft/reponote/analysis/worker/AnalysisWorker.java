@@ -8,6 +8,8 @@ import team.ft.reponote.github.service.RepositoryCollector;
 import team.ft.reponote.project.service.ProjectService;
 
 @Component
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+    name = "app.analysis.worker-enabled", havingValue = "true", matchIfMissing = true)
 public class AnalysisWorker {
   private final AnalysisJobService jobs;
   private final AnalysisSectionService sections;

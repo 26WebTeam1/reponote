@@ -8,7 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "analysis_sections")
+@Table(name = "ft2_analysis_sections")
 public class AnalysisSectionState {
   @EmbeddedId private AnalysisSectionId id;
 
@@ -30,6 +30,7 @@ public class AnalysisSectionState {
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "job_id", insertable = false, updatable = false)
+  @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
   private team.ft.reponote.analysis.entity.AnalysisJob job;
 
   protected AnalysisSectionState() {}

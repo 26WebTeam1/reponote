@@ -1,6 +1,6 @@
 # MariaDB 환경변수 설정
 
-DB 서버에 사용할 데이터베이스와 접근 계정을 준비한 뒤 세 값만 설정하면 됩니다. DB_URL은 `jdbc:mariadb://호스트:3306/데이터베이스` 형식입니다. 기존 본 프로젝트 DB와 다른 전용 DB를 사용하세요. Test2의 projects 테이블 구조는 본 프로젝트와 다릅니다.
+DB 서버에 사용할 데이터베이스와 접근 계정을 준비한 뒤 세 값만 설정하면 됩니다. DB_URL은 `jdbc:mariadb://호스트:3306/데이터베이스` 형식입니다. FT_Test2는 `ft2_` 접두사 테이블을 사용하므로 FT_team과 같은 DB를 사용해도 기존 테이블과 분리됩니다. 최초 실행 전 해당 DB에 `backend/schema-ft2.sql`을 적용하세요. [전용 테이블 구조](test2-database.md)를 참고하세요.
 
 ## 로컬 .env 사용
 
@@ -27,7 +27,7 @@ Spring Boot 설정에서 프로젝트 루트 또는 backend 작업 디렉터리�
 
 macOS/Linux에서는 `cd backend` 후 `./gradlew bootRun`으로 실행합니다. MariaDB 서버가 먼저 실행 중이어야 합니다.
 
-JPA의 ddl-auto=update는 접속한 DB 안에 테이블을 생성·갱신합니다. DB 자체와 계정·접근 권한까지 만들지는 않습니다. MariaDB JDBC 드라이버가 runtime 의존성으로 포함되어 있습니다.
+JPA는 `ddl-auto: validate`로 전용 테이블 구조만 검증합니다. DB·계정·테이블을 자동 생성하거나 변경하지 않습니다. MariaDB JDBC 드라이버가 runtime 의존성으로 포함되어 있습니다.
 
 ## Git 제외 확인
 

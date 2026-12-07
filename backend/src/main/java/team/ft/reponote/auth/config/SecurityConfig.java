@@ -1,6 +1,5 @@
 package team.ft.reponote.auth.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -11,6 +10,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import team.ft.reponote.auth.service.OAuthLoginSuccessHandler;
+import team.ft.reponote.auth.service.OAuthLoginFailureHandler;
 
 @Configuration
 public class SecurityConfig {
@@ -19,7 +19,7 @@ public class SecurityConfig {
       HttpSecurity http,
       ClientRegistrationRepository registrations,
       OAuthLoginSuccessHandler loginSuccess,
-      @Value("${app.frontend-url}") String frontend)
+      OAuthLoginFailureHandler loginFailure)
       throws Exception {
     var resolver =
         new DefaultOAuth2AuthorizationRequestResolver(registrations, "/oauth2/authorization");
@@ -55,9 +55,7 @@ public class SecurityConfig {
             o ->
                 o.authorizationEndpoint(a -> a.authorizationRequestResolver(resolver))
                     .successHandler(loginSuccess)
-                    .failureHandler(
-                        (request, response, error) ->
-                            response.sendRedirect(frontend + "/#/setup?error=github")))
+                    .failureHandler(loginFailure))
         .logout(
             l ->
                 l.logoutUrl("/api/logout")

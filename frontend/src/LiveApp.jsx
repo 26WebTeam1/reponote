@@ -22,11 +22,23 @@ function ErrorMessage({ error }) {
 }
 function Login() {
   const [health, setHealth] = useState(null);
-  const [error, setError] = useState(
-    location.hash.includes("error=")
-      ? "GitHub 연결을 완료하지 못했어요. 다시 시도해주세요."
-      : "",
-  );
+  const [error, setError] = useState(() => {
+    const query = new URLSearchParams(location.hash.split("?")[1] || "");
+    if (!query.has("error")) return "";
+    const reason = query.get("reason");
+    const messages = {
+      authorization_request_not_found: "로그인을 시작한 세션을 찾지 못했어요. 이 사이트에서 로그인을 다시 시작해주세요.",
+      invalid_state_parameter: "로그인 요청을 확인하지 못했어요. 로그인 창을 하나만 열고 다시 시도해주세요.",
+      access_denied: "GitHub 연결이 취소됐어요. 다시 로그인해 연결을 허용해주세요.",
+    };
+    const codes = new Set([
+      ...Object.keys(messages), "invalid_token_response", "invalid_client",
+      "incorrect_client_credentials", "bad_verification_code", "redirect_uri_mismatch",
+      "invalid_user_info_response", "invalid_request", "oauth_error",
+    ]);
+    const message = messages[reason] || "GitHub 연결을 완료하지 못했어요. 다시 시도해주세요.";
+    return codes.has(reason) ? `${message} (오류 코드: ${reason})` : message;
+  });
   useEffect(() => {
     request("/health")
       .then(setHealth)

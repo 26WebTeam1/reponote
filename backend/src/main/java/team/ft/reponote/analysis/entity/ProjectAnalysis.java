@@ -8,7 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "project_analyses")
+@Table(name = "ft2_project_analyses")
 public class ProjectAnalysis {
   @Id
   @Column(name = "id", length = 36)
@@ -48,7 +48,13 @@ public class ProjectAnalysis {
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "project_id", insertable = false, updatable = false)
+  @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
   private team.ft.reponote.project.entity.Project project;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "job_id", insertable = false, updatable = false)
+  @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
+  private AnalysisJob job;
 
   @OneToMany(mappedBy = "analysis", cascade = CascadeType.REMOVE)
   private List<team.ft.reponote.writing.entity.FeatureWriting> writings = new ArrayList<>();

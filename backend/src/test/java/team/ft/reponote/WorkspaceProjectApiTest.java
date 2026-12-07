@@ -26,10 +26,36 @@ class WorkspaceProjectApiTest {
   @Autowired ProjectService projects;
   @Autowired AnalysisJobService jobs;
   @Autowired AnalysisRepository analyses;
+  @org.springframework.test.context.bean.override.mockito.MockitoBean
+  team.ft.reponote.github.client.GitHubClient github;
+  @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
+
+  @Test void commitTitlesUseTheExactAnalysedCommitAndEnforceOwnership() throws Exception {
+    db.update("insert into ft2_users(id,github_id,login,nickname,access_token,profile_ready,created_at) values(803,803,'owner803','owner803','unused',true,CURRENT_TIMESTAMP)");
+    var project = projects.create(new ProjectRequest("Mine", "description", "https://github.com/owner803/repo"),803L);
+    String id = project.id().toString();
+    String sha = "abcdef0123456789abcdef0123456789abcdef01";
+    String job = jobs.start(803,id);
+    analyses.insert("commit-title-analysis",id,job,sha,"{}","[]","{}","{}");
+    String path = "/repos/owner803/repo/commits/" + sha;
+    org.mockito.Mockito.when(github.get(803,path)).thenReturn(json.readTree(
+        "{\"commit\":{\"message\":\"fix: 로그인 오류 수정\\n\\n커밋 상세 설명\"}}"));
+    mvc.perform(get("/api/projects/{id}/commits/{sha}",id,sha).with(user("test")).sessionAttr("userId",803L))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("fix: 로그인 오류 수정"))
+        .andExpect(jsonPath("$.sha").value(sha));
+    mvc.perform(get("/api/projects/{id}/commits/{sha}",id,sha).with(user("test")).sessionAttr("userId",804L))
+        .andExpect(status().isNotFound());
+    mvc.perform(get("/api/projects/{id}/commits/{sha}",id,"unanalysed").with(user("test")).sessionAttr("userId",803L))
+        .andExpect(status().isNotFound());
+    mvc.perform(get("/api/projects/{id}/commits/{sha}",id,sha).with(user("test")))
+        .andExpect(status().isUnauthorized());
+    org.mockito.Mockito.verify(github).get(803,path);
+    org.mockito.Mockito.verifyNoMoreInteractions(github);
+  }
 
   @Test void returnsOwnedCardsWithAnalysisStateAndStringIds() throws Exception {
     for (long id : new long[]{801,802})
-      db.update("insert into users(id,github_id,login,nickname,access_token,profile_ready,created_at) values(?,?,?,?,'unused',true,CURRENT_TIMESTAMP)",id,id,"owner"+id,"owner"+id);
+      db.update("insert into ft2_users(id,github_id,login,nickname,access_token,profile_ready,created_at) values(?,?,?,?,'unused',true,CURRENT_TIMESTAMP)",id,id,"owner"+id,"owner"+id);
     var project=projects.create(new ProjectRequest("Mine","description","https://github.com/owner801/repo"),801L);
     projects.create(new ProjectRequest("Other","description","https://github.com/owner802/repo"),802L);
     var empty=get("/api/workspace/projects").with(user("test")).sessionAttr("userId",801L);

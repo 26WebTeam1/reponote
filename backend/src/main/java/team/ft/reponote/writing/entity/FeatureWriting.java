@@ -8,7 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "feature_writings")
+@Table(name = "ft2_feature_writings")
 public class FeatureWriting {
   @EmbeddedId private FeatureWritingId id;
 
@@ -27,6 +27,7 @@ public class FeatureWriting {
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "analysis_id", insertable = false, updatable = false)
+  @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
   private team.ft.reponote.analysis.entity.ProjectAnalysis analysis;
 
   protected FeatureWriting() {}

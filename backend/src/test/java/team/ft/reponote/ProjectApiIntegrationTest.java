@@ -29,7 +29,7 @@ class ProjectApiIntegrationTest {
     @Test
     @org.springframework.transaction.annotation.Transactional
     void ownedProjectCanStartAnalysisButOtherUsersCannot() throws Exception {
-        db.update("insert into users(id,github_id,login,nickname,access_token,profile_ready,created_at) values(101,101,'owner','owner','unused',false,CURRENT_TIMESTAMP)");
+        db.update("insert into ft2_users(id,github_id,login,nickname,access_token,profile_ready,created_at) values(101,101,'owner','owner','unused',false,CURRENT_TIMESTAMP)");
         String response = mvc.perform(post("/api/projects").sessionAttr("userId", 101L)
                 .contentType("application/json").content(body("Owned")))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
@@ -78,10 +78,10 @@ class ProjectApiIntegrationTest {
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.id").isNumber());
         mvc.perform(get("/api/projects/{id}/notes", id))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].content").value("JPA relationship"));
-        assertThat(db.queryForObject("select count(*) from project_notes where project_id=?", Long.class, id))
+        assertThat(db.queryForObject("select count(*) from ft2_project_notes where project_id=?", Long.class, id))
                 .isEqualTo(1);
         mvc.perform(delete("/api/projects/{id}", id)).andExpect(status().isNoContent());
-        assertThat(db.queryForObject("select count(*) from project_notes where project_id=?", Long.class, id))
+        assertThat(db.queryForObject("select count(*) from ft2_project_notes where project_id=?", Long.class, id))
                 .isZero();
         mvc.perform(get("/api/projects/{id}", id)).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("PROJECT_NOT_FOUND"));

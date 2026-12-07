@@ -24,6 +24,7 @@
     },
     "features": {
       "type": "array",
+      "description": "분석 대상 제품에서 실제 구현된 사용자 기능 목록. 보고서 목차나 AI 응답 작성 지침이 아니다.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -32,10 +33,12 @@
             "type": "string"
           },
           "title": {
-            "type": "string"
+            "type": "string",
+            "description": "사용자가 실제로 수행하는 구체적인 기능 이름. 분석 섹션 이름을 나열하지 않는다."
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "description": "근거 코드에서 확인한 사용자 입력, 검증·처리·저장/조회 흐름과 실제 결과. 작성 지시문이나 분석 JSON 필드 설명을 복사하지 않는다."
           },
           "concept": {
             "type": "string"

@@ -10,6 +10,15 @@ import team.ft.reponote.github.dto.RepositorySnapshot;
 
 @Component
 public class AnalysisValidator {
+  // These are analysis-writing instructions, not descriptions of an implemented feature.
+  // Keep valid features such as "아키텍처 시각화"; reject copied instructions rather than titles.
+  private static final List<String> INSTRUCTION_FRAGMENTS = List.of(
+      "주요 기능별 입력·처리·저장·응답 과정과 기술의 역할을 충분히 설명",
+      "실제 호출과 데이터 흐름을 architecture.nodes와 edges로 표현",
+      "제공된 본인 커밋의 실제 변경에 근거해 기능별 contributions",
+      "완료된 앞선 분석을 바탕으로 본인 구현과 전체 설계를 구분",
+      "아래 JSON Schema에 맞는 객체 하나만 반환",
+      "commitShas에는 제공된 본인 커밋의 전체 SHA만");
   private final JsonSchema schema;
   private final AnalysisPayloads payloads;
 
@@ -64,16 +73,53 @@ public class AnalysisValidator {
     Set<String> nodeIds = uniqueIds(payload.path("architecture").path("nodes"));
     uniqueIds(payload.path("contributions"));
     uniqueIds(payload.path("features"));
+    for (JsonNode feature : payload.path("features")) {
+      if (feature.path("evidenceIds").isEmpty())
+        throw Problem.invalid("주요 기능에 실제 구현 근거 파일이 필요합니다.");
+      String description = normalize(feature.path("description").asText());
+      if (INSTRUCTION_FRAGMENTS.stream().map(AnalysisValidator::normalize).anyMatch(description::contains))
+        throw Problem.invalid("주요 기능에 분석 작성 지시문이 포함됐습니다. 실제 제품 동작을 다시 분석해주세요.");
+    }
     for (JsonNode edge : payload.path("architecture").path("edges"))
       if (!nodeIds.contains(edge.path("source").asText())
           || !nodeIds.contains(edge.path("target").asText()))
         throw Problem.invalid("아키텍처 연결 대상이 없습니다.");
     for (JsonNode feature : payload.path("contributions")) {
+      for (String field : List.of("title", "summary", "technical")) {
+        String text = normalize(feature.path(field).asText());
+        if (text.isBlank()) throw Problem.invalid("내 기여의 제목·요약·기술 설명이 필요합니다.");
+        if (INSTRUCTION_FRAGMENTS.stream().map(AnalysisValidator::normalize).anyMatch(text::contains)
+            || text.matches(".*contributions.{0,8}작성.*")
+            || text.matches(".*(구현원리|설계이유).{0,40}심화분석(하|했|합).*"))
+          throw Problem.invalid("내 기여에 분석 작성 지시문이 포함됐습니다. 실제 코드 변경을 설명해주세요.");
+      }
+      if (Set.of("내구현기능", "내가기여한기능", "contributions")
+          .contains(normalize(feature.path("title").asText())))
+        throw Problem.invalid("내 기여에 구체적인 기능 이름이 필요합니다.");
+      if (feature.path("evidenceIds").isEmpty())
+        throw Problem.invalid("내 기여에 실제 변경 근거 파일이 필요합니다.");
       if (feature.path("commitShas").isEmpty()) throw Problem.invalid("내 기여에 근거 커밋이 필요합니다.");
       for (JsonNode sha : feature.path("commitShas"))
         if (!commits.contains(sha.asText())) throw Problem.invalid("내 기여의 근거 커밋이 수집 기록에 없습니다.");
+      Set<String> changedPaths = new HashSet<>();
+      for (JsonNode sha : feature.path("commitShas"))
+        for (JsonNode commit : snapshot.commits())
+          if (sha.asText().equals(commit.path("sha").asText()))
+            for (JsonNode file : commit.path("files"))
+              if (!file.path("patch").asText().isBlank())
+                changedPaths.add(file.path("filename").asText());
+      boolean linkedChange = false;
+      for (JsonNode id : feature.path("evidenceIds"))
+        for (var file : snapshot.files())
+          if (id.asText().equals(file.id()) && changedPaths.contains(file.path())) linkedChange = true;
+      if (!linkedChange)
+        throw Problem.invalid("내 기여의 근거 파일이 선택한 커밋의 실제 변경과 연결되지 않습니다.");
     }
     checkEvidence(payload, files);
+  }
+
+  private static String normalize(String value) {
+    return value.replaceAll("[\\s\\p{Punct}·]", "").toLowerCase(Locale.ROOT);
   }
 
   private Set<String> uniqueIds(JsonNode nodes) {

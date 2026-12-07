@@ -6,6 +6,7 @@ import {
   Plus,
   LoaderCircle,
   ImagePlus,
+  Trash2,
 } from "lucide-react";
 import { Brand, Header, Cover } from "./Workspace";
 import { Detail } from "./Analysis";
@@ -306,7 +307,6 @@ function ProjectCards({ projects, refresh, onError }) {
   const [keyword, setKeyword] = useState("");
   const [searchIds, setSearchIds] = useState(null);
   const [searching, setSearching] = useState(false);
-  const [editing, setEditing] = useState(null);
   async function search(e) {
     e.preventDefault();
     if (!keyword.trim()) { setSearchIds(null); return; }
@@ -316,45 +316,14 @@ function ProjectCards({ projects, refresh, onError }) {
     } catch (e) { onError(e.message); }
     finally { setSearching(false); }
   }
-  async function edit(p) {
-    setPending(p.id);
-    try {
-      const detail = await projectApi.get(p.id);
-      setEditing({ id: detail.id, title: detail.title, description: detail.description || "" });
-    } catch (e) { onError(e.message); }
-    finally { setPending(""); }
-  }
-  async function save(e) {
-    e.preventDefault();
-    setPending(editing.id);
-    try {
-      await projectApi.update(editing.id, { description: editing.description });
-      setEditing(null);
-      await refresh();
-    } catch (e) { onError(e.message); }
-    finally { setPending(""); }
-  }
   async function remove(p) {
     if (!window.confirm(p.title + " 프로젝트와 분석·메모·이미지를 삭제할까요? 되돌릴 수 없습니다.")) return;
     setPending(p.id);
     try {
       await projectApi.remove(p.id);
-      if (editing?.id === p.id) setEditing(null);
       await refresh();
     } catch (e) { onError(e.message); }
     finally { setPending(""); }
-  }
-  async function analyse(p) {
-    setPending(p.id);
-    try {
-      await request("/projects/" + p.id + "/analyses", { method: "POST" });
-      await refresh();
-      navigate("jobs");
-    } catch (e) {
-      onError(e.message);
-    } finally {
-      setPending("");
-    }
   }
   return (
     <main className="wrap">
@@ -370,23 +339,12 @@ function ProjectCards({ projects, refresh, onError }) {
             레포 추가
           </a>
         </div>
-        <form className="repo-search" onSubmit={search}>
+        <form className="project-search" onSubmit={search}>
           <input type="search" aria-label="등록한 프로젝트 이름 검색" placeholder="프로젝트 이름 검색"
             value={keyword} onChange={(e) => { setKeyword(e.target.value); if (!e.target.value.trim()) setSearchIds(null); }} />
           <button className="btn soft small" disabled={searching}>{searching ? "검색 중…" : "검색"}</button>
           {searchIds !== null && <button type="button" className="btn soft small" onClick={() => { setKeyword(""); setSearchIds(null); }}>전체 보기</button>}
         </form>
-        {editing && <form className="panel form" onSubmit={save}>
-          <h2>{editing.title} 설명 수정</h2>
-          <label>프로젝트 설명
-            <textarea maxLength={2000} rows={4} value={editing.description}
-              onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
-          </label>
-          <div className="card-actions">
-            <button className="btn primary small" disabled={!!pending}>저장</button>
-            <button type="button" className="btn soft small" disabled={!!pending} onClick={() => setEditing(null)}>취소</button>
-          </div>
-        </form>}
         <div className="filter-row">
           <div className="seg">
             {["전체", "개인", "팀"].map((f) => (
@@ -433,10 +391,6 @@ function ProjectCards({ projects, refresh, onError }) {
                   )}
                   {p.job.sections?.length > 0 && <p className="section-count">{p.job.sections.filter(s=>s.status==="COMPLETED").length} / {p.job.sections.length}개 항목 완료</p>}
                   <div className="card-actions">
-                    <button className="btn soft small" disabled={!!pending} onClick={() => edit(p)}>설명 수정</button>
-                    <button className="btn soft small" disabled={!!pending || ["RUNNING", "QUEUED"].includes(p.job.status)}
-                      title={["RUNNING", "QUEUED"].includes(p.job.status) ? "분석이 끝난 뒤 삭제할 수 있어요." : "프로젝트 삭제"}
-                      onClick={() => remove(p)}>삭제</button>
                     {p.full && (
                       <a
                         className="btn primary small"
@@ -454,17 +408,7 @@ function ProjectCards({ projects, refresh, onError }) {
                         정리본 다운받기
                       </a>
                     )}
-                    <button
-                      className="btn soft small"
-                      disabled={
-                        pending === p.id ||
-                        ["RUNNING", "QUEUED"].includes(p.job.status)
-                      }
-                      onClick={() => analyse(p)}
-                    >
-                      <RefreshCw size={15} />
-                      {p.full ? "최신 코드로 재분석" : "다시 분석"}
-                    </button>
+                    {!p.full && <a className="btn primary small" href={"#/project/" + p.id}>프로젝트 보기</a>}
                     <label className="image-upload">
                       <ImagePlus size={15} />
                       대표 이미지
@@ -485,6 +429,14 @@ function ProjectCards({ projects, refresh, onError }) {
                       />
                     </label>
                   </div>
+                  <div className="card-footer">
+                    <button type="button" className="project-delete" disabled={!!pending || ["RUNNING", "QUEUED"].includes(p.job.status)}
+                      aria-label={p.title + " 프로젝트 삭제"}
+                      title={["RUNNING", "QUEUED"].includes(p.job.status) ? "분석이 끝난 뒤 삭제할 수 있어요." : "프로젝트 삭제"}
+                      onClick={() => remove(p)}>
+                      {pending === p.id ? <LoaderCircle size={16} className="spin" /> : <Trash2 size={16} />}
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}
@@ -503,13 +455,36 @@ function LiveDetail({ project, tab, fileId, rangeId, initialVersion = "", refres
   });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(project.full);
+  const [starting, setStarting] = useState(false);
+  const [commitTitles, setCommitTitles] = useState({});
+  const commitRequests = useRef(new Map());
+  const currentJob = project.job || {};
+  const analysing = starting || ["QUEUED", "RUNNING"].includes(currentJob.status);
+  const showCurrentProgress = currentJob.id !== analysis?.jobId
+    && ["QUEUED", "RUNNING", "FAILED"].includes(currentJob.status);
   const saveState = useRef({ epoch: 0, busy: false });
+  useEffect(() => {
+    let active = true;
+    for (const sha of new Set((analysis?.versions || []).map(v => v.commit_sha).filter(Boolean))) {
+      if (!commitRequests.current.has(sha)) {
+        commitRequests.current.set(sha, request(`/projects/${project.id}/commits/${encodeURIComponent(sha)}`)
+          .then(result => result.title).catch(() => ""));
+      }
+      commitRequests.current.get(sha).then(title => {
+        if (active) setCommitTitles(old => old[sha] === title ? old : { ...old, [sha]: title });
+      });
+    }
+    return () => { active = false; };
+  }, [analysis?.versions, project.id]);
   useEffect(() => {
     let active = true;
     setAnalysis(null);
     setError("");
+    setLoading(project.full);
     let done = false, inFlight = false;
     async function load() {
+    if (!project.full) return;
     if(inFlight) return;
     inFlight = true;
     const epoch = saveState.current.epoch;
@@ -536,12 +511,26 @@ function LiveDetail({ project, tab, fileId, rangeId, initialVersion = "", refres
       })
       .catch((e) => {
         if (active) setError(e.message);
-      }).finally(() => { inFlight = false; });
+      }).finally(() => { inFlight = false; if (active) setLoading(false); });
     }
     load();
     const timer = setInterval(() => { if (!done) load(); }, 5000);
     return () => { active=false; clearInterval(timer); };
-  }, [project.id, version]);
+  }, [project.id, project.full, version, currentJob.id, currentJob.status]);
+  async function analyse() {
+    if (analysing || saving) return;
+    setStarting(true);
+    setError("");
+    try {
+      await request("/projects/" + project.id + "/analyses", { method: "POST" });
+      await refresh();
+      navigate("project/" + project.id);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setStarting(false);
+    }
+  }
   async function save(group, key, value) {
     if (saveState.current.busy) throw new Error("저장 중입니다.");
     saveState.current = { epoch: saveState.current.epoch + 1, busy: true };
@@ -573,8 +562,19 @@ function LiveDetail({ project, tab, fileId, rangeId, initialVersion = "", refres
       setSaving(false);
     }
   }
+  function versionLabel(item) {
+    const sameCommit = analysis.versions.filter(v => v.commit_sha === item.commit_sha);
+    const run = sameCommit.length > 1
+      ? ` · 분석 ${sameCommit.length - sameCommit.findIndex(v => v.id === item.id)}` : "";
+    return `${commitTitles[item.commit_sha] || "커밋"} · ${item.commit_sha.slice(0, 7)}${run}${item.complete ? "" : " · 미완료"}`;
+  }
   return (
     <>
+      {!project.full && <main className="wrap project-analysis-heading">
+        <div className="kicker">PROJECT ANALYSIS</div>
+        <h1>{project.title}</h1>
+        <p>{project.description}</p>
+      </main>}
       <div className="wrap version-bar">
         <label>
           분석 버전
@@ -585,7 +585,7 @@ function LiveDetail({ project, tab, fileId, rangeId, initialVersion = "", refres
           >
             {analysis?.versions.map((v) => (
               <option key={v.id} value={v.id}>
-                {String(v.created_at)} · {v.commit_sha.slice(0, 7)}{v.complete ? "" : " · 항목별 분석 중"}
+                {versionLabel(v)}
               </option>
             ))}
           </select>
@@ -603,9 +603,15 @@ function LiveDetail({ project, tab, fileId, rangeId, initialVersion = "", refres
             이 버전 정리본 다운로드
           </a>
         )}
+        <button type="button" className="btn soft small" disabled={analysing || saving} onClick={analyse}>
+          {analysing ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />}
+          {analysing ? "분석 진행 중…" : "최신 코드로 재분석"}
+        </button>
       </div>
       <div className="wrap">
         <ErrorMessage error={error} />
+        {!analysis && currentJob.status === "FAILED" && <p className="warning" role="alert">{currentJob.error_message || "분석을 완료하지 못했어요. 다시 분석해주세요."}</p>}
+        {showCurrentProgress && <AnalysisProgress job={currentJob} onRefresh={refresh}/>}
         {analysis && <AnalysisProgress job={analysis.job || {id:analysis.jobId,status:analysis.complete?"COMPLETED":"FAILED"}} sections={analysis.sections} onRefresh={refresh}/>}
       </div>
       {analysis ? (
@@ -623,8 +629,8 @@ function LiveDetail({ project, tab, fileId, rangeId, initialVersion = "", refres
       ) : (
         !error && (
           <main className="narrow">
-            <LoaderCircle className="spin" />
-            분석 내용을 불러오는 중…
+            {(analysing || loading) && <LoaderCircle className="spin" />}
+            {loading ? "분석 내용을 불러오는 중…" : analysing ? currentJob.stage || "분석 내용을 불러오는 중…" : "아직 분석 결과가 없어요. 최신 코드로 분석을 시작해주세요."}
           </main>
         )
       )}
@@ -771,7 +777,7 @@ export default function LiveApp() {
       />
     );
   else if (page === "jobs") content = <Jobs projects={projects} refresh={refresh} />;
-  else if (page === "project" && project?.full)
+  else if (page === "project" && project)
     content = (
       <LiveDetail
         key={id + requestedVersion}

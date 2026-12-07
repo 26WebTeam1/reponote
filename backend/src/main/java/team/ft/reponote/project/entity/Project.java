@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "projects")
+@Table(name = "ft2_projects")
 public class Project {
     @Column(name = "repo_name", length = 300)
     private String repoName;

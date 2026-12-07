@@ -24,4 +24,10 @@ public class AnalysisController {
       @RequestParam(required = false) String version) {
     return analyses.analysis(current.require(session), id, version);
   }
+
+  @GetMapping("/{id}/commits/{sha}")
+  public Map<String, String> commitTitle(HttpSession session,
+      @PathVariable String id, @PathVariable String sha) {
+    return analyses.commitTitle(current.require(session), id, sha);
+  }
 }

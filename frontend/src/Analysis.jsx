@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import React, { useId, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import {
   Boxes,
   Code2,
@@ -20,65 +20,78 @@ import { ArchitectureGraph } from "./ArchitectureGraph";
 import { navigate } from "./useWorkspace";
 
 const sections = [["", "Overview"]];
-export function Concept({ name, analysis, link = false }) {
-  const base = "project/" + (analysis.projectId || "week11_forked");
-  const data = analysis.concepts[name];
+export function Concept({ name, analysis }) {
+  const data = analysis.concepts?.[name];
   const id = useId();
   const tip = useRef(null);
-  function position(e) {
+  const trigger = useRef(null);
+  const closeTimer = useRef(null);
+  function keepOpen() {
+    window.clearTimeout(closeTimer.current);
+  }
+  function hideLater() {
+    keepOpen();
+    closeTimer.current = window.setTimeout(() => {
+      if (trigger.current?.matches(":hover, :focus") || tip.current?.matches(":hover")) return;
+      tip.current?.hidePopover();
+    }, 140);
+  }
+  useEffect(() => {
+    function dismiss(event) {
+      if (event.type === "scroll" && tip.current?.contains(event.target)) return;
+      keepOpen();
+      if (tip.current?.matches(":popover-open")) tip.current.hidePopover();
+    }
+    window.addEventListener("resize", dismiss);
+    document.addEventListener("scroll", dismiss, true);
+    return () => {
+      keepOpen();
+      window.removeEventListener("resize", dismiss);
+      document.removeEventListener("scroll", dismiss, true);
+    };
+  }, []);
+  function show(e) {
+    keepOpen();
     const box = e.currentTarget.getBoundingClientRect();
     const width = Math.min(340, window.innerWidth - 32);
+    if (!tip.current.matches(":popover-open")) tip.current.showPopover();
+    tip.current.style.width = width + "px";
+    const height = tip.current.getBoundingClientRect().height;
+    const below = box.bottom + 8;
+    const top = below + height <= window.innerHeight - 16 ? below : box.top - height - 8;
     Object.assign(tip.current.style, {
-      width: width + "px",
-      left: Math.min(box.left, window.innerWidth - width - 16) + "px",
-      top: Math.min(box.bottom + 6, window.innerHeight * 0.42) + "px",
+      left: Math.max(16, Math.min(box.left, window.innerWidth - width - 16)) + "px",
+      top: Math.max(16, Math.min(top, window.innerHeight - height - 16)) + "px",
     });
   }
+  if (!data) return name;
   return (
     <span className="concept">
-      <button className="term" popoverTarget={id} onClick={position}>
+      <button type="button" className="term" ref={trigger} aria-describedby={id}
+        onMouseEnter={show} onMouseLeave={hideLater} onFocus={show} onBlur={hideLater} onClick={show}>
         {name}
       </button>
       {createPortal(
         <div
-          role="dialog"
-          aria-label={name + " 개념 설명"}
+          role="tooltip"
           ref={tip}
           id={id}
           popover="auto"
           className="tip"
+          onMouseEnter={keepOpen}
+          onMouseLeave={hideLater}
         >
-          <span className="tip-title">
-            <strong>{name}</strong>
-            <button
-              aria-label="개념 설명 닫기"
-              popoverTarget={id}
-              popoverTargetAction="hide"
-            >
-              <X size={16} />
-            </button>
-          </span>
+          <strong>{name}</strong>
           <span>{data[0]}</span>
-          <b>프로젝트 적용</b>
-          <span>{data[1]}</span>
-          <details className="question">
-            <summary>면접 꼬리 질문</summary>
-            <strong>{data[2]}</strong>
-            <p>{data[3]}</p>
-          </details>
-          {link && (
-            <a href={"#/" + base + "/feature"}>
-              관련 기능 · 첨부 이미지 미리보기
-            </a>
-          )}
+          {data[1] && <span className="tip-context">{data[1]}</span>}
         </div>,
         document.body,
       )}
     </span>
   );
 }
-function ExplainedText({ text, analysis }) {
-  const names = Object.keys(analysis.concepts)
+function ExplainedText({ text = "", analysis }) {
+  const names = Object.keys(analysis.concepts || {})
     .filter(Boolean)
     .sort((a, b) => b.length - a.length);
   if (!names.length) return text;
@@ -179,8 +192,8 @@ function Overview({ analysis }) {
         <h2>프로젝트 주요 기능</h2>
         {!ready("overview") && <p>프로젝트 소개와 주요 기능 분석이 완료되면 여기에 표시됩니다.</p>}
         {ready("overview") && <p>
-          {analysis.overview?.description ||
-            "게시글과 첨부 정보를 DB에 저장하고 실제 파일은 디스크에 저장하는 자료 공유 게시판입니다."}
+          <ExplainedText analysis={analysis} text={analysis.overview?.description ||
+            "게시글과 첨부 정보를 DB에 저장하고 실제 파일은 디스크에 저장하는 자료 공유 게시판입니다."} />
         </p>}
         <div className="feature-explanations">
           {analysis.mainFeatures.map((f) => (
@@ -188,10 +201,6 @@ function Overview({ analysis }) {
               <h3>{f.title}</h3>
               <p>
                 <ExplainedText text={f.description} analysis={analysis} />
-              </p>
-              <p className="learning-point">
-                <strong>이해할 개념</strong>{" "}
-                <ExplainedText text={f.concept} analysis={analysis} />
               </p>
             </article>
           ))}
@@ -646,7 +655,7 @@ function Explorer({ analysis, fileId, rangeId }) {
             analysis.concepts[range.concept][1] +
             " " +
             range.concept +
-            " 개념을 눌러 적용 사례와 면접 질문을 확인하세요."
+            " 용어에 마우스를 올리거나 선택하면 풀이를 확인할 수 있어요."
           }
           analysis={analysis}
         />

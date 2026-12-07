@@ -6,7 +6,7 @@ const labels = {PENDING:"대기 중",RUNNING:"분석 중",COMPLETED:"완료",FAI
 export function AnalysisProgress({ job, onRefresh, sections = job?.sections || [] }) {
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
-  if(!sections.length) return null;
+  if(!sections.length || (job?.status === "COMPLETED" && sections.every(s=>s.status==="COMPLETED"))) return null;
   const running=["QUEUED","RUNNING"].includes(job?.status);
   return <section className="analysis-progress" aria-label="항목별 분석 진행 상황">
     <p className="progress-intro">완료된 항목부터 확인할 수 있어요. 면접 포인트는 앞선 세 분석을 바탕으로 정리합니다.</p>

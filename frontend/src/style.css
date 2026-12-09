@@ -1892,3 +1892,27 @@ footer span:not(.brandmark):not(.branddot) {
 .review-original { margin-top: 14px; font-size: 13px; color: var(--muted); }
 .review-original summary { cursor: pointer; }
 .review-original p { overflow-wrap: anywhere; }
+
+.interview-questions { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.question-heading { display: flex; align-items: center; gap: 12px; }
+.question-heading h2 { margin: 0; }
+.question-heading > span { color: #6b498c; font-weight: 700; }
+.interview-questions > p { color: var(--muted); line-height: 1.7; }
+.question-list { display: grid; gap: 10px; margin-top: 18px; }
+.question-card { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.question-card summary { cursor: pointer; display: flex; gap: 12px; align-items: baseline; padding: 18px; list-style: none; }
+.question-card summary::-webkit-details-marker { display: none; }
+.question-number { color: #6b498c; font-weight: 800; flex-shrink: 0; }
+.question-text { font-weight: 700; flex: 1; overflow-wrap: anywhere; }
+.question-toggle { font-size: 12px; color: #665773; flex-shrink: 0; }
+.question-toggle::after { content: ' ＋'; }
+.question-card[open] .question-toggle::after { content: ' −'; }
+.question-card summary:focus-visible { outline: 2px solid #7443aa; outline-offset: 3px; border-radius: 12px; }
+.question-answer { padding: 0 18px 20px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.question-concept { display: inline-block; margin-top: 16px; padding: 4px 8px; color: #583478; background: #eee5f7; border-radius: 5px; font-size: 12px; }
+.question-answer h3 { margin: 16px 0 6px; font-size: 14px; }
+.question-answer p { margin: 0 0 12px; line-height: 1.8; white-space: pre-line; }
+.question-answer nav { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.question-answer a { color: #593b80; text-decoration: underline; overflow-wrap: anywhere; }
+.question-no-code { color: var(--muted); font-size: 13px; }
+@media (max-width: 600px) { .question-card summary { flex-wrap: wrap; } .question-toggle { margin-left: 32px; } }

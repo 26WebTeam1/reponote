@@ -19,6 +19,7 @@ import {
 import { ArchitectureGraph } from "./ArchitectureGraph";
 import { navigate } from "./useWorkspace";
 import { AnalysisReview } from "./AnalysisReview.jsx";
+import { InterviewQuestions } from "./InterviewQuestions.jsx";
 
 const sections = [["", "Overview"]];
 export function Concept({ name, analysis }) {
@@ -320,6 +321,7 @@ function Overview({ analysis, repositoryUrl }) {
             </div>
           </>
         ))}
+        <InterviewQuestions analysis={analysis} base={base} ready={ready("interview")} />
         <AnalysisReview payload={analysis.payload} repositoryUrl={repositoryUrl} />
         {analysis.coverage && (
           <details className="coverage">

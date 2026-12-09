@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { ArchitectureGraph } from "./ArchitectureGraph";
 import { navigate } from "./useWorkspace";
+import { AnalysisReview } from "./AnalysisReview.jsx";
 
 const sections = [["", "Overview"]];
 export function Concept({ name, analysis }) {
@@ -179,7 +180,7 @@ function Architecture({ analysis }) {
     </section>
   );
 }
-function Overview({ analysis }) {
+function Overview({ analysis, repositoryUrl }) {
   const base = "project/" + (analysis.projectId || "week11_forked");
   const ready = key => !analysis.sections?.length || analysis.sections.some(s=>s.section_key===key && s.status==="COMPLETED");
   return (
@@ -319,6 +320,7 @@ function Overview({ analysis }) {
             </div>
           </>
         ))}
+        <AnalysisReview payload={analysis.payload} repositoryUrl={repositoryUrl} />
         {analysis.coverage && (
           <details className="coverage">
             <summary>분석 범위와 확인이 필요한 내용</summary>
@@ -330,7 +332,7 @@ function Overview({ analysis }) {
             <p>
               분석에서 제외한 파일 {analysis.coverage.omittedPaths.length}개
             </p>
-            {analysis.payload.limitations.map((text, i) => (
+            {(analysis.payload?.limitations || []).map((text, i) => (
               <p key={i}>{text}</p>
             ))}
           </details>
@@ -568,7 +570,7 @@ export function Detail({
               </section>
             </div>
           ) : (
-            <Overview analysis={analysis} />
+            <Overview analysis={analysis} repositoryUrl={p.repositoryUrl} />
           )}
         </>
       )}

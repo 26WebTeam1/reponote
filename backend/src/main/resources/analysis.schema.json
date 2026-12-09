@@ -263,6 +263,47 @@
       "items": {
         "type": "string"
       }
+    },
+    "reviewItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "excluded",
+              "reduced"
+            ]
+          },
+          "commitShas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "reason",
+          "action",
+          "commitShas",
+          "evidenceIds"
+        ]
+      }
     }
   },
   "required": [

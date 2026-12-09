@@ -25,6 +25,9 @@ public final class SqlWriteEvidence {
         try { validateProfileInitialization(item, snapshot); }
         catch (Problem error) {
           String label = item.path("title").asText(item.path("name").asText("항목"));
+          AnalysisReviewNotes.add(root, item, label,
+              "설명이 profile_ready 저장값 또는 신규·기존 회원의 처리 구분과 맞지 않습니다.",
+              key.equals("concepts") ? "reduced" : "excluded", snapshot);
           if (key.equals("concepts") && item instanceof com.fasterxml.jackson.databind.node.ObjectNode concept) {
             // Keep the name so valid code explanations can still resolve their concept link.
             concept.put("definition", "수집된 INSERT에서 profile_ready에 false를 저장하는 상태 필드입니다.");

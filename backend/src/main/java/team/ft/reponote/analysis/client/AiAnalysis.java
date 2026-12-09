@@ -247,6 +247,7 @@ public class AiAnalysis {
     // Validate every section and allow at most one corrective request.
     for (int attempt = 0; ; attempt++) {
       JsonNode part = send(body, section);
+      if (part instanceof com.fasterxml.jackson.databind.node.ObjectNode object) object.remove("reviewItems");
       try {
         if (section == AnalysisSection.CONTRIBUTIONS || section == AnalysisSection.INTERVIEW)
           team.ft.reponote.analysis.service.SqlWriteEvidence.retainSupportedDescriptions(part, snapshot);

@@ -36,6 +36,7 @@ public final class ContributionScopeEvidence {
     var pairs = pairs(snapshot);
     for (int i = items.size() - 1; i >= 0; i--) {
       if (!(items.get(i) instanceof ObjectNode item)) continue;
+      String originalTitle = item.path("title").asText(item.path("id").asText("기여 항목"));
       Set<String> shas = new HashSet<>(), ids = new HashSet<>(), supported = new HashSet<>();
       item.path("commitShas").forEach(v -> shas.add(v.asText()));
       item.path("evidenceIds").forEach(v -> ids.add(v.asText()));
@@ -61,6 +62,9 @@ public final class ContributionScopeEvidence {
         boolean empty = item.path("title").asText().isBlank() || item.path("summary").asText().isBlank()
             || item.path("technical").asText().isBlank();
         if (empty) items.remove(i);
+        AnalysisReviewNotes.add(root, item, originalTitle,
+            "인용한 커밋과 파일에서 해당 영역의 변경 근거를 확인하지 못했습니다: " + String.join(", ", removed),
+            empty ? "excluded" : "reduced", snapshot);
         root.withArray("limitations").add("기여 범위 확인: " + id + "의 인용 커밋·근거 파일 쌍에서 변경 patch를 확인하지 못한 설명을 "
             + (empty ? "포함한 항목을 제외했습니다" : "문장 단위로 제외했습니다") + " (" + String.join(", ", removed)
             + "). 전체 저장소의 기능 부재를 뜻하지 않습니다. 경로·표현 기반 검사이며 개별 기능 구현까지 증명하지는 않습니다.");

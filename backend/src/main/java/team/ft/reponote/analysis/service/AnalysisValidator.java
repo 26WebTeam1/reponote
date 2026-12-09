@@ -40,7 +40,9 @@ public class AnalysisValidator {
     var smallSchema =
         JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012)
             .getSchema(payloads.schema(section));
-    if (!smallSchema.validate(part).isEmpty())
+    var modelPart = part.deepCopy();
+    if (modelPart instanceof com.fasterxml.jackson.databind.node.ObjectNode object) object.remove("reviewItems");
+    if (!smallSchema.validate(modelPart).isEmpty())
       throw Problem.invalid(section.title + " 응답 형식이 올바르지 않습니다.");
     validate(payloads.merge(Map.of(section, part)), snapshot);
   }
@@ -56,6 +58,12 @@ public class AnalysisValidator {
     }
     Set<String> commits = new HashSet<>();
     for (var commit : snapshot.commits()) commits.add(commit.path("sha").asText());
+    for (var review : payload.path("reviewItems")) {
+      for (var sha : review.path("commitShas"))
+        if (!commits.contains(sha.asText())) throw Problem.invalid("확인 항목의 커밋이 수집 기록에 없습니다.");
+      for (var id : review.path("evidenceIds"))
+        if (!files.contains(id.asText())) throw Problem.invalid("확인 항목의 파일이 수집 기록에 없습니다.");
+    }
     Set<String> concepts = new HashSet<>();
     for (JsonNode concept : payload.path("concepts")) {
       if (concept.path("name").asText().isBlank() || !concepts.add(concept.path("name").asText()))

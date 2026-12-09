@@ -83,7 +83,7 @@ public class AiAnalysis {
               """;
           case CONTRIBUTIONS ->
               """
-              제공된 본인 커밋의 files[].patch와 현재 파일 코드를 비교하여 실제로 변경한 기능만 설명하세요.
+              제공된 본인 커밋의 files[].patch와 현재 파일 코드를 비교하여 실제 개발 기여를 설명하세요.
               각 technical은 '커밋 당시: ... 분석 기준: ...'로 과거 변경과 현재 코드 상태를 구분하세요.
               temporalEvidence.changeAtCommit은 GitHub가 기록한 당시 파일 변경 종류이며, stateAtAnalysis는 이번 기준 SHA의 수집 상태입니다.
               removed + SOURCE_PRESENT이면 당시 삭제 이력과 현재 파일 존재를 모두 명시하세요. 현재 삭제된 상태라고 쓰지 마세요.
@@ -91,14 +91,22 @@ public class AiAnalysis {
               patch의 - 줄은 이전 코드, + 줄은 해당 커밋 직후 코드입니다. 일부 - 줄만 보고 파일 전체 삭제로 판단하지 마세요.
               파일이 나중에 존재하더라도 복원 시점·담당자·복원 이유는 제공된 후속 커밋 없이 추측하지 마세요.
               이미 되돌려진 변경은 현재 사용자 기능으로 과장하지 말고 과거 작업 이력으로 설명하세요.
-              이 항목의 뜻은 커밋 작성자가 추가·수정한 제품 기능 목록입니다.
+              이 항목은 커밋 작성자의 개발 기여 목록입니다. 새 사용자 기능뿐 아니라 버그 수정, 설정·빌드·배포 개선,
+              외부 서비스 연동, 검증·예외 처리, 테스트, 리팩터링, 문서 개선도 실제 변경 근거가 있으면 포함하세요.
+              사용자 화면에 새 버튼이 생기지 않아도 기여입니다. 설정 파일·기반 코드·기존 기능 수정이라는 이유만으로 제외하지 마세요.
+              예: proxy 대상이나 경로 변경은 프론트·백엔드 연결 설정 개선, INSERT 초기값 보완은 저장 처리 수정,
+              응답 검증 추가는 분석 신뢰성 개선으로 설명할 수 있습니다. 해당 patch가 있을 때만 적용하세요.
+              버그 수정이라고 설명할 때는 확인된 잘못된 동작과 수정 내용을 구분하고, 실제 장애 발생·성능 향상은 근거 없이 단정하지 마세요.
+              파일 이관·자동 생성·서식 변경만 확인되면 그 작업 범위로 설명하고 제품 기능을 새로 구현했다고 과장하지 마세요.
+              변경 근거가 없거나 중복·병합만 있는 경우에는 제외할 수 있지만, limitations에는 구체적으로 부족한 근거를 적으세요.
+              '새 기능이 아님', '환경 설정임', '기존 기능 확장임', '보일러플레이트임'만으로 기여가 아니라고 결론내리지 마세요.
               분석 대상 앱에 '내 구현 기능'이라는 화면이나 분석 기능을 구현했는지 찾는 작업이 아닙니다.
               예컨대 patch가 프로필 사진 삭제나 저장소 등록을 추가했다면 바로 그 변경이 기여입니다.
               위 예시를 그대로 생성하지 말고 실제 patch에 존재하는 변경만 선택하세요.
-              title은 '내 구현 기능' 같은 목차가 아니라 변경한 기능의 구체적인 이름입니다.
-              summary에는 어떤 문제를 해결했고 변경 후 어떤 동작이 가능해졌는지 적으세요.
+              title은 '내 구현 기능' 같은 목차가 아니라 작업 종류와 변경 대상을 드러내는 구체적인 이름입니다.
+              summary에는 변경 전후의 차이와 확인 가능한 효과를 적으세요. 설정·테스트 개선을 새 사용자 기능으로 꾸미지 마세요.
               technical에는 변경된 클래스·메서드와 처리 흐름, 검증·저장·실패 처리의 실제 구현을 4~6문장으로 설명하세요.
-              summary는 변경 전후의 차이와 사용자에게 가능한 동작을 2~3문장으로 설명하세요.
+              summary는 변경 전후의 차이와 사용자 또는 개발·운영 과정에 미치는 확인 가능한 영향을 2~3문장으로 설명하세요.
               contributionEvidence 전체를 기능별로 묶어 검토하고, 근거가 있는 독립된 변경을 빠뜨리지 마세요.
               같은 기능의 등록·교체·삭제 등 서로 다른 동작은 확인된 범위에서 각각 설명하세요.
               테스트 추가만 한 커밋은 원래 제품 기능 구현과 구분하고, 과거에 무한 재시도나 장애가 있었다고 추측하지 마세요.
@@ -122,7 +130,7 @@ public class AiAnalysis {
               """;
           case INTERVIEW ->
               """
-              완료된 앞선 분석을 바탕으로 본인 구현과 전체 설계를 구분해 면접 어필 포인트를 작성하세요.
+              완료된 앞선 분석을 바탕으로 본인 구현과 전체 설계를 구분해 면접 어필 포인트를 작성하세요. 버그 수정·설정·연동·검증·테스트 개선도 본인 기여로 다루되 새 기능 구현으로 과장하지 마세요.
               독립된 근거가 충분하면 4~6개 항목을 목표로 하되, 적은 근거를 반복하거나 항목 수를 맞추려고 내용을 만들지 마세요.
               각 설명은 구현한 문제·처리 방식·관련 클래스나 메서드·면접에서 설명할 판단과 한계를 3~5문장으로 작성하세요.
               personal은 완료된 contributions로 확인된 변경만 사용하고, 그 외 구조 설명은 overall로 분류하세요.
@@ -148,6 +156,16 @@ public class AiAnalysis {
         해당 파일의 내부 처리 흐름은 추측하지 말고, 관련 기능과 확인하지 못한 파일명을 limitations에 구체적으로 설명하세요.
         실제 동작과 다른 저장 매체(파일 시스템/DB), 메서드 호출, 변경 전 장애나 설계 의도를 만들어내지 마세요.
         삭제와 교체·생성을 구분하고, 기존 컬럼을 INSERT에 넣는 수정은 새 컬럼 생성이라고 설명하지 마세요.
+        sqlWriteEvidence는 단순 INSERT의 컬럼과 값 대응을 추출한 보조 근거입니다. 실행 성공이나 DB 스키마를 증명하지 않습니다.
+        scope의 commitBefore/commitAfter는 해당 커밋 전후, analysisSource는 분석 기준 소스입니다. 누락된 SQL은 미구현을 뜻하지 않습니다.
+        컬럼 이름만 보고 저장값의 의미를 추측하지 말고 insertValues의 실제 값·매개변수와 원본 SQL을 대조하세요.
+        특히 profile_ready=false를 저장하는 것은 미완료 상태의 초기화이며, 프로필 완료 표시나 true 저장이 아닙니다.
+        INSERT 신규 행 처리와 ON DUPLICATE KEY UPDATE 기존 행 처리, 별도 UPDATE 메서드를 구분하세요.
+        INSERT에 false를 추가해도 기존 회원의 상태를 false로 초기화하는 것은 아닙니다. 충돌 시 UPDATE 대입 목록을 확인하세요.
+        기존 필드의 초기값 저장 보완을 새 프로필 완료 기능으로 부풀리지 마세요. CURRENT_TIMESTAMP는 해당 INSERT의 생성 시각 값입니다.
+        장애 발생·해결이나 필수 컬럼 제약은 SQL 변경만으로 증명하지 못합니다. 커밋 설명·스키마·실행 근거가 없으면 확인된 저장 동작만 설명하세요.
+        면접 설명에서도 위 값을 다시 확인하고, completedAnalysis에 잘못된 해석이 있으면 반복하지 마세요.
+        profile_ready 같은 프로필 설정 상태를 로그인 인증 성공 여부와 동일시하지 마세요. 상태를 변경하는 UPDATE가 소스에 있으면 미구현이라고 설명하지 마세요.
         파일이 제공되지 않았다는 주장은 files의 실제 id·path 목록 또는 coverage.requiredSourcePathsOmitted로 확인하세요.
         '현재'는 분석 기준 SHA의 코드 상태이며 배포 서버나 다른 브랜치 상태를 뜻하지 않습니다.
         temporalEvidence가 있으면 과거 커밋 작업과 현재 남아 있는 동작을 구분하세요. 면접에서도 과거 삭제 이력을 현재 기능처럼 설명하지 마세요.
@@ -160,11 +178,16 @@ public class AiAnalysis {
             + "\n"
             + json.write(schema);
     var input = json.object().put("sha", snapshot.sha());
+    input.set("sqlWriteEvidence", json.tree(team.ft.reponote.analysis.service.SqlWriteEvidence.collect(snapshot)));
     if (section == AnalysisSection.CONTRIBUTIONS || section == AnalysisSection.INTERVIEW)
       input.set("temporalEvidence", json.tree(team.ft.reponote.analysis.service.AnalysisGrounding.temporalEvidence(snapshot)));
     if (section == AnalysisSection.ARCHITECTURE)
       input.set("javaTypeReferences", json.tree(team.ft.reponote.analysis.service.AnalysisGrounding.javaTypeReferences(snapshot)));
     if (section == AnalysisSection.INTERVIEW) {
+      input.set("sqlEvidenceSources", json.tree(snapshot.files().stream()
+          .filter(file -> team.ft.reponote.analysis.service.SqlWriteEvidence.collect(snapshot).stream()
+              .anyMatch(fact -> fact.get("fileId").equals(file.id())))
+          .map(file -> Map.of("fileId", file.id(), "path", file.path(), "code", file.code())).toList()));
       // Interview synthesis needs validated findings, not another full copy of all source files.
       input.set("completedAnalysis", context);
       input.set(
@@ -216,6 +239,8 @@ public class AiAnalysis {
     for (int attempt = 0; ; attempt++) {
       JsonNode part = send(body, section);
       try {
+        if (section == AnalysisSection.CONTRIBUTIONS || section == AnalysisSection.INTERVIEW)
+          team.ft.reponote.analysis.service.SqlWriteEvidence.retainSupportedDescriptions(part, snapshot);
         if (section == AnalysisSection.ARCHITECTURE)
           team.ft.reponote.analysis.service.AnalysisGrounding.removeUnsupportedEdges(part, snapshot);
         if (section == AnalysisSection.CONTRIBUTIONS)
@@ -225,7 +250,7 @@ public class AiAnalysis {
           var missing = team.ft.reponote.analysis.service.AnalysisGrounding.uncoveredGroups(part, snapshot);
           if (!missing.isEmpty() && attempt == 0)
             throw Problem.invalid("검토되지 않은 변경 파일 그룹이 있습니다: " + missing
-                + ". contributionGroups와 patch를 확인해 근거 있는 변경을 보완하세요. 코드 이관·보일러플레이트뿐이면 새 기능이라고 과장하지 말고 limitations에 이유를 적으세요.");
+                + ". contributionGroups와 patch를 확인해 근거 있는 변경을 보완하세요. 새 기능 여부가 아니라 변경 근거를 기준으로 버그 수정·설정·연동·검증·테스트 개선도 검토하세요. 이관·서식 변경은 확인된 작업 범위로 설명하고, 제외 시에는 부족한 근거를 구체적으로 적으세요.");
           if (!missing.isEmpty())
             ((com.fasterxml.jackson.databind.node.ObjectNode) part).withArray("limitations")
                 .add("수집된 변경 근거 중 기여 설명과 연결되지 않은 파일 그룹: " + String.join("; ", missing)
@@ -246,7 +271,7 @@ public class AiAnalysis {
                       + " 노드 추가도 실제 코드 근거가 있을 때만 허용됩니다."
                     : section == AnalysisSection.CONTRIBUTIONS
                     ? " 보고서 작성 행위를 제거하고 커밋 patch에서 확인한 코드 변경과 사용자 동작을 설명하세요."
-                      + " 기여는 분석 화면 구현 여부가 아니라 커밋 작성자가 수정한 제품 기능입니다."
+                      + " 기여에는 기능 추가 외에 버그 수정·설정·연동·검증·테스트 개선도 포함됩니다. 새 사용자 기능이 아니라는 이유로 제외하지 마세요."
                       + " 근거가 정말 없을 때만 빈 배열을 사용하세요."
                     : " 기존의 근거 있는 설명을 유지하면서 잘못된 형식과 참조를 바로잡으세요.")
                 + " 코드 줄 번호는 files.code의 번호와 lineCount를 대조하고, concept은 이번 응답에 정의된 이름을 사용하세요."

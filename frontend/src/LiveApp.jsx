@@ -5,10 +5,9 @@ import {
   RefreshCw,
   Plus,
   LoaderCircle,
-  ImagePlus,
   Trash2,
 } from "lucide-react";
-import { Brand, Header, Cover } from "./Workspace";
+import { Brand, Header } from "./Workspace";
 import { Detail } from "./Analysis";
 import { AnalysisProgress } from "./AnalysisProgress";
 import { navigate, useRoute } from "./useWorkspace";
@@ -365,15 +364,6 @@ function ProjectCards({ projects, refresh, onError }) {
             .filter((p) => filter === "전체" || p.type === filter)
             .map((p) => (
               <article className="project-card" key={p.id}>
-                {p.imageUrl ? (
-                  <img
-                    className="project-cover"
-                    src={p.imageUrl}
-                    alt={p.title + " 대표 이미지"}
-                  />
-                ) : (
-                  <Cover p={p} />
-                )}
                 <div className="card-body">
                   <small>
                     {p.owner} / {p.type}
@@ -409,25 +399,6 @@ function ProjectCards({ projects, refresh, onError }) {
                       </a>
                     )}
                     {!p.full && <a className="btn primary small" href={"#/project/" + p.id}>프로젝트 보기</a>}
-                    <label className="image-upload">
-                      <ImagePlus size={15} />
-                      대표 이미지
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/gif"
-                        onChange={async (e) => {
-                          const file = e.target.files[0];
-                          if (!file) return;
-                          try {
-                            await upload(file, p.id);
-                            await refresh();
-                          } catch (e) {
-                            onError(e.message);
-                          }
-                          e.target.value = "";
-                        }}
-                      />
-                    </label>
                   </div>
                   <div className="card-footer">
                     <button type="button" className="project-delete" disabled={!!pending || ["RUNNING", "QUEUED"].includes(p.job.status)}

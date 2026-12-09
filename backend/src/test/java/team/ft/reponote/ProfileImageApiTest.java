@@ -53,6 +53,14 @@ class ProfileImageApiTest {
     mvc.perform(multipart("/api/images").file(new MockMultipartFile("file","bad.png","image/png",new byte[]{1,2,3})).with(user("test")).with(csrf()).sessionAttr("userId",911L)).andExpect(status().isBadRequest());
     assertNotNull(images.get(911,old.id()));
   }
+  @Test void projectUploadIsRejectedAndPreservesProfileImage() throws Exception {
+    var old = images.upload(911,picture(),null);
+    mvc.perform(multipart("/api/images").file(picture()).param("projectId","123")
+        .with(user("test")).with(csrf()).sessionAttr("userId",911L))
+        .andExpect(status().isBadRequest());
+    assertNotNull(images.get(911,old.id()));
+    assertEquals(1,db.queryForObject("select count(*) from ft2_images where user_id=911",Integer.class));
+  }
   @Test void deleteRestoresGithubAvatarAndIsIdempotent() throws Exception {
     var own = images.upload(911,picture(),null);
     var other = images.upload(912,picture(),null);

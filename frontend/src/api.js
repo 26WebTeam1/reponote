@@ -26,10 +26,9 @@ export async function request(path, options = {}) {
   if (response.status === 204) return null;
   return response.json();
 }
-export async function upload(file, projectId) {
+export async function upload(file) {
   const body = new FormData();
   body.append("file", file);
-  if (projectId) body.append("projectId", projectId);
   return request("/images", { method: "POST", body });
 }
 export const projectApi = {

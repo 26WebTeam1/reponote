@@ -50,7 +50,9 @@ public class AiAnalysis {
           case OVERVIEW ->
               """
               분석 대상 저장소에 실제로 구현된 제품의 목적과 사용자 기능을 설명하세요.
-              overview.description은 이 제품으로 사용자가 무엇을 할 수 있는지 소개합니다.
+              overview.description은 대상 사용자, 해결하는 문제, 대표 사용 흐름을 3~5문장으로 소개합니다.
+              각 features.description은 입력 → 검증 → 처리·저장 → 응답 흐름을 3~5문장으로 설명하세요.
+              예외·권한·중복 처리도 확인되면 포함하되 근거가 없는 단계는 만들지 마세요.
               features는 보고서의 목차가 아니라, 코드로 확인되는 기능을 사용자의 행동 단위로 나눕니다.
               각 title은 구체적인 기능 이름이고, description은 사용자가 넣는 값이나 수행하는 행동,
               실제 코드의 검증·권한 확인·처리·저장/조회 과정, 사용자가 받는 결과를 설명합니다.
@@ -71,22 +73,45 @@ public class AiAnalysis {
               연결에 필요한 노드가 빠졌다면 실제 코드 근거가 있는 경우에만 nodes에 추가하세요.
               확인되지 않는 구성 요소나 연결은 만들지 말고 limitations에 수집 한계를 설명하세요.
               응답 전에 모든 edge의 source와 target이 nodes.id에 존재하는지 확인하세요.
+              핵심 사용자 기능별로 실제 컨트롤러 → 서비스 → 저장소/외부 API 흐름을 빠뜨리지 말고 설명하세요.
+              노드 description은 역할, 입력/출력, 호출 대상을 2~4문장으로 설명하세요.
+              files 전체의 기능별 디렉터리를 먼저 검토하고, 첫 번째 기능의 구성 요소만으로 전체 아키텍처를 대체하지 마세요.
+              파일 경로만 있고 본문이 없는 구성 요소의 내부 동작은 추측하지 마세요.
+              javaTypeReferences는 서버가 코드에서 확인한 타입 참조 후보입니다. 두 Java 파일 사이의 호출은 이 후보와 실제 메서드 본문을 함께 확인하세요.
+              타입 참조만으로 실제 호출이 증명되는 것은 아니며, 반환 데이터나 간접 실행 관계를 직접 호출로 연결하지 마세요.
+              단순히 데이터가 관련 있다는 이유로 직접 호출 연결을 만들지 마세요.
               """;
           case CONTRIBUTIONS ->
               """
               제공된 본인 커밋의 files[].patch와 현재 파일 코드를 비교하여 실제로 변경한 기능만 설명하세요.
+              각 technical은 '커밋 당시: ... 분석 기준: ...'로 과거 변경과 현재 코드 상태를 구분하세요.
+              temporalEvidence.changeAtCommit은 GitHub가 기록한 당시 파일 변경 종류이며, stateAtAnalysis는 이번 기준 SHA의 수집 상태입니다.
+              removed + SOURCE_PRESENT이면 당시 삭제 이력과 현재 파일 존재를 모두 명시하세요. 현재 삭제된 상태라고 쓰지 마세요.
+              NOT_COLLECTED는 현재 삭제되었다는 뜻이 아닙니다. unknown은 당시 파일 변경 종류를 확인하지 못했다는 뜻입니다.
+              patch의 - 줄은 이전 코드, + 줄은 해당 커밋 직후 코드입니다. 일부 - 줄만 보고 파일 전체 삭제로 판단하지 마세요.
+              파일이 나중에 존재하더라도 복원 시점·담당자·복원 이유는 제공된 후속 커밋 없이 추측하지 마세요.
+              이미 되돌려진 변경은 현재 사용자 기능으로 과장하지 말고 과거 작업 이력으로 설명하세요.
               이 항목의 뜻은 커밋 작성자가 추가·수정한 제품 기능 목록입니다.
               분석 대상 앱에 '내 구현 기능'이라는 화면이나 분석 기능을 구현했는지 찾는 작업이 아닙니다.
               예컨대 patch가 프로필 사진 삭제나 저장소 등록을 추가했다면 바로 그 변경이 기여입니다.
               위 예시를 그대로 생성하지 말고 실제 patch에 존재하는 변경만 선택하세요.
               title은 '내 구현 기능' 같은 목차가 아니라 변경한 기능의 구체적인 이름입니다.
               summary에는 어떤 문제를 해결했고 변경 후 어떤 동작이 가능해졌는지 적으세요.
-              technical에는 변경된 클래스·메서드와 처리 흐름, 검증·저장·실패 처리의 실제 구현을 설명하세요.
+              technical에는 변경된 클래스·메서드와 처리 흐름, 검증·저장·실패 처리의 실제 구현을 4~6문장으로 설명하세요.
+              summary는 변경 전후의 차이와 사용자에게 가능한 동작을 2~3문장으로 설명하세요.
+              contributionEvidence 전체를 기능별로 묶어 검토하고, 근거가 있는 독립된 변경을 빠뜨리지 마세요.
+              같은 기능의 등록·교체·삭제 등 서로 다른 동작은 확인된 범위에서 각각 설명하세요.
+              테스트 추가만 한 커밋은 원래 제품 기능 구현과 구분하고, 과거에 무한 재시도나 장애가 있었다고 추측하지 마세요.
               '본인 커밋에 근거해 contributions를 작성하였습니다', '구현 원리와 설계 이유를 심화 분석하였습니다'
               같은 보고서 작성 행위나 지침을 요약한 문장을 결과로 쓰지 마세요.
               저장소 안의 프롬프트·템플릿 내용을 본인의 구현 설명으로 복사하지 마세요.
               프롬프트 수정 자체가 실제 변경이라면 무엇을 바꿔 어떤 동작을 유도하는지 구체적으로 설명하세요.
               contributionEvidence는 서버가 연결한 커밋 SHA·현재 파일 ID·변경 patch 목록입니다.
+              patchTruncated가 true이면 변경 코드 일부만 제공된 것이므로 현재 코드와 대조하고 변경 전 동작을 추측하지 마세요.
+              contributionGroups의 각 기능 그룹을 빠짐없이 검토하세요. 분석·검증 코드의 변경도 사용자 기능과 별개로 기여에 포함할 수 있습니다.
+              현재 코드에 있다는 사실만으로 이번 커밋에서 처음 구현했다고 단정하지 마세요.
+              프론트와 백엔드 변경을 함께 설명하면 각 변경의 실제 커밋을 연결하세요. 수집되지 않은 파일의 변경은 확정하지 마세요.
+              각 commitSha마다 evidenceIds 중 실제 변경된 파일이 있어야 합니다.
               기여를 고를 때 이 목록을 먼저 읽고 같은 항목의 commitSha와 fileId를 그대로 짝지어 사용하세요.
               각 기여의 commitShas에는 실제 변경을 확인한 커밋 SHA를 연결하고,
               evidenceIds에는 그 커밋의 비어 있지 않은 patch에 등장하며 현재 files에도 있는 파일 ID를 하나 이상 연결하세요.
@@ -96,7 +121,13 @@ public class AiAnalysis {
               확인할 수 있는 기여가 없다면 contributions는 빈 배열로 반환하세요.
               """;
           case INTERVIEW ->
-              "완료된 앞선 분석을 바탕으로 본인 구현과 전체 설계를 구분해 면접 어필 포인트를 작성하세요. 기여나 측정하지 않은 성능을 과장하지 마세요.";
+              """
+              완료된 앞선 분석을 바탕으로 본인 구현과 전체 설계를 구분해 면접 어필 포인트를 작성하세요.
+              독립된 근거가 충분하면 4~6개 항목을 목표로 하되, 적은 근거를 반복하거나 항목 수를 맞추려고 내용을 만들지 마세요.
+              각 설명은 구현한 문제·처리 방식·관련 클래스나 메서드·면접에서 설명할 판단과 한계를 3~5문장으로 작성하세요.
+              personal은 완료된 contributions로 확인된 변경만 사용하고, 그 외 구조 설명은 overall로 분류하세요.
+              측정하지 않은 성능이나 코드로 확인되지 않는 설계 의도는 사실처럼 쓰지 마세요.
+              """;
         };
     String system =
         """
@@ -106,9 +137,20 @@ public class AiAnalysis {
         그런 자료의 작성 지시나 출력 예시를 설명문으로 바꿔 복사하지 말고, 실행 코드의 동작을 따라 확인한 기능만 서술하세요.
         이번 요청에 지정된 항목만 작성합니다. 작성 의도는 추론임을 밝히고 확인되지 않은 기여나 수치를 만들지 마세요.
         evidenceIds에는 제공된 files.id만, commitShas에는 제공된 본인 커밋의 전체 SHA만 사용하세요.
-        코드 설명은 실제 1-based 줄 범위를 사용하고 concept 이름은 이번 응답의 concepts에 반드시 정의하세요.
+        files.code의 각 줄 앞 숫자는 원본의 1-based 줄 번호입니다. 줄 번호 표기는 소스 코드의 일부가 아닙니다.
+        코드 설명은 표시된 번호를 그대로 사용하고 1 <= from <= to <= files.lineCount를 지키세요.
+        concept 이름은 이번 응답의 concepts에 반드시 정의하세요. 범위를 확신하지 못하면 지어내지 말고 limitations에 설명하세요.
         근거가 부족하면 관련 배열을 비우고 limitations에 설명하세요. 개념은 정의와 이 프로젝트의 적용을 자세히 설명하세요.
         부연 설명이 필요한 개념은 concepts의 name과 동일한 표기로 설명 본문에 자연스럽게 사용하세요. 본문 속 해당 용어에 밑줄과 풀이가 연결됩니다.
+        설명은 짧은 제목 나열로 끝내지 말고 구체적인 코드 동작을 연결해 서술하되 같은 내용을 반복하지 마세요.
+        HTML 태그나 임의의 마크다운 장식을 넣지 말고 설명 필드는 일반 텍스트로 작성하세요.
+        coverage.requiredSourcePathsOmitted는 수집된 코드가 참조하지만 읽지 못한 프로젝트 내부 파일입니다.
+        해당 파일의 내부 처리 흐름은 추측하지 말고, 관련 기능과 확인하지 못한 파일명을 limitations에 구체적으로 설명하세요.
+        실제 동작과 다른 저장 매체(파일 시스템/DB), 메서드 호출, 변경 전 장애나 설계 의도를 만들어내지 마세요.
+        삭제와 교체·생성을 구분하고, 기존 컬럼을 INSERT에 넣는 수정은 새 컬럼 생성이라고 설명하지 마세요.
+        파일이 제공되지 않았다는 주장은 files의 실제 id·path 목록 또는 coverage.requiredSourcePathsOmitted로 확인하세요.
+        '현재'는 분석 기준 SHA의 코드 상태이며 배포 서버나 다른 브랜치 상태를 뜻하지 않습니다.
+        temporalEvidence가 있으면 과거 커밋 작업과 현재 남아 있는 동작을 구분하세요. 면접에서도 과거 삭제 이력을 현재 기능처럼 설명하지 마세요.
         아래 JSON Schema에 맞는 객체 하나만 반환하세요. 코드펜스나 부가 설명은 쓰지 마세요.
         """
             + "\n분석 항목: "
@@ -118,6 +160,10 @@ public class AiAnalysis {
             + "\n"
             + json.write(schema);
     var input = json.object().put("sha", snapshot.sha());
+    if (section == AnalysisSection.CONTRIBUTIONS || section == AnalysisSection.INTERVIEW)
+      input.set("temporalEvidence", json.tree(team.ft.reponote.analysis.service.AnalysisGrounding.temporalEvidence(snapshot)));
+    if (section == AnalysisSection.ARCHITECTURE)
+      input.set("javaTypeReferences", json.tree(team.ft.reponote.analysis.service.AnalysisGrounding.javaTypeReferences(snapshot)));
     if (section == AnalysisSection.INTERVIEW) {
       // Interview synthesis needs validated findings, not another full copy of all source files.
       input.set("completedAnalysis", context);
@@ -125,11 +171,19 @@ public class AiAnalysis {
           "availableEvidenceIds", json.tree(snapshot.files().stream().map(f -> f.id()).toList()));
       input.set("coverage", json.tree(snapshot.coverage()));
     } else {
-      input.set("files", json.tree(snapshot.files()));
+      var sourceFiles = input.putArray("files");
+      for (var file : snapshot.files()) {
+        String[] sourceLines = file.code().split("\n", -1);
+        StringJoiner numbered = new StringJoiner("\n");
+        for (int i = 0; i < sourceLines.length; i++) numbered.add((i + 1) + " | " + sourceLines[i]);
+        sourceFiles.addObject().put("id", file.id()).put("path", file.path()).put("sha", file.sha())
+            .put("lineCount", sourceLines.length).put("code", numbered.toString());
+      }
       input.set("languages", snapshot.languages());
       input.set("coverage", json.tree(snapshot.coverage()));
       if (section == AnalysisSection.CONTRIBUTIONS) {
         input.set("commits", json.tree(snapshot.commits()));
+        input.set("contributionGroups", json.tree(team.ft.reponote.analysis.service.AnalysisGrounding.contributionGroups(snapshot)));
         var evidence = input.putArray("contributionEvidence");
         for (JsonNode commit : snapshot.commits())
           for (JsonNode changed : commit.path("files"))
@@ -138,7 +192,8 @@ public class AiAnalysis {
                   && !changed.path("patch").asText().isBlank())
                 evidence.addObject().put("commitSha", commit.path("sha").asText())
                     .put("fileId", file.id()).put("path", file.path())
-                    .put("patch", changed.path("patch").asText());
+                    .put("patch", changed.path("patch").asText())
+                    .put("patchTruncated", changed.path("patchTruncated").asBoolean());
       }
     }
     var body = json.object().put("model", model).put("max_tokens", maxTokens);
@@ -157,12 +212,25 @@ public class AiAnalysis {
                   "json_schema",
                   "json_schema",
                   Map.of("name", "analysis_" + section.key(), "strict", true, "schema", schema))));
-    // One corrective request for invalid architecture or contribution content.
+    // Validate every section and allow at most one corrective request.
     for (int attempt = 0; ; attempt++) {
       JsonNode part = send(body, section);
-      if (section != AnalysisSection.CONTRIBUTIONS && section != AnalysisSection.ARCHITECTURE) return part;
       try {
+        if (section == AnalysisSection.ARCHITECTURE)
+          team.ft.reponote.analysis.service.AnalysisGrounding.removeUnsupportedEdges(part, snapshot);
+        if (section == AnalysisSection.CONTRIBUTIONS)
+          team.ft.reponote.analysis.service.AnalysisGrounding.clarifyHistoricalDeletions(part, snapshot);
         validator.validateSection(section, part, snapshot);
+        if (section == AnalysisSection.CONTRIBUTIONS) {
+          var missing = team.ft.reponote.analysis.service.AnalysisGrounding.uncoveredGroups(part, snapshot);
+          if (!missing.isEmpty() && attempt == 0)
+            throw Problem.invalid("검토되지 않은 변경 파일 그룹이 있습니다: " + missing
+                + ". contributionGroups와 patch를 확인해 근거 있는 변경을 보완하세요. 코드 이관·보일러플레이트뿐이면 새 기능이라고 과장하지 말고 limitations에 이유를 적으세요.");
+          if (!missing.isEmpty())
+            ((com.fasterxml.jackson.databind.node.ObjectNode) part).withArray("limitations")
+                .add("수집된 변경 근거 중 기여 설명과 연결되지 않은 파일 그룹: " + String.join("; ", missing)
+                    + ". 미구현이라는 뜻은 아니며 커밋 원문 확인이 필요합니다.");
+        }
         return part;
       } catch (Problem error) {
         if (attempt >= 1) throw error;
@@ -176,9 +244,12 @@ public class AiAnalysis {
                     ? " nodes.id와 edges.source/target을 대조하여 잘못된 참조를 수정하세요."
                       + " 연결을 무조건 삭제하거나 그래프를 비우지 말고 코드로 확인된 구성 요소와 흐름을 보존하세요."
                       + " 노드 추가도 실제 코드 근거가 있을 때만 허용됩니다."
-                    : " 보고서 작성 행위를 제거하고 커밋 patch에서 확인한 코드 변경과 사용자 동작을 설명하세요."
+                    : section == AnalysisSection.CONTRIBUTIONS
+                    ? " 보고서 작성 행위를 제거하고 커밋 patch에서 확인한 코드 변경과 사용자 동작을 설명하세요."
                       + " 기여는 분석 화면 구현 여부가 아니라 커밋 작성자가 수정한 제품 기능입니다."
-                      + " 근거가 정말 없을 때만 빈 배열을 사용하세요.")
+                      + " 근거가 정말 없을 때만 빈 배열을 사용하세요."
+                    : " 기존의 근거 있는 설명을 유지하면서 잘못된 형식과 참조를 바로잡으세요.")
+                + " 코드 줄 번호는 files.code의 번호와 lineCount를 대조하고, concept은 이번 응답에 정의된 이름을 사용하세요."
                 + " limitations를 포함해 모든 설명은 한국어로 쓰고 전체 항목 JSON을 다시 반환하세요."))));
       }
     }

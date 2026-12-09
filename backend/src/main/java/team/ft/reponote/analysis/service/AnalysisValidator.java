@@ -68,7 +68,11 @@ public class AnalysisValidator {
           || to < from
           || to > lines.get(range.path("fileId").asText())
           || !concepts.contains(range.path("concept").asText()))
-        throw Problem.invalid("AI 코드 설명의 파일·줄 범위·개념 참조가 유효하지 않습니다.");
+        throw Problem.invalid("AI 코드 설명의 파일·줄 범위·개념 참조가 유효하지 않습니다: fileId="
+            + range.path("fileId").asText() + ", from=" + from + ", to=" + to
+            + ", lineCount=" + lines.getOrDefault(range.path("fileId").asText(), 0)
+            + ", concept=" + range.path("concept").asText()
+            + ", conceptDefined=" + concepts.contains(range.path("concept").asText()));
     }
     Set<String> nodeIds = uniqueIds(payload.path("architecture").path("nodes"));
     uniqueIds(payload.path("contributions"));
@@ -86,6 +90,7 @@ public class AnalysisValidator {
         throw Problem.invalid("아키텍처 연결 대상이 없습니다: source=" + edge.path("source").asText()
             + ", target=" + edge.path("target").asText()
             + ". source와 target에는 다음 nodes.id만 사용할 수 있습니다: " + new TreeSet<>(nodeIds));
+    AnalysisGrounding.architecture(payload.path("architecture"), snapshot);
     for (JsonNode feature : payload.path("contributions")) {
       for (String field : List.of("title", "summary", "technical")) {
         String text = normalize(feature.path(field).asText());
@@ -103,6 +108,17 @@ public class AnalysisValidator {
       if (feature.path("commitShas").isEmpty()) throw Problem.invalid("내 기여에 근거 커밋이 필요합니다.");
       for (JsonNode sha : feature.path("commitShas"))
         if (!commits.contains(sha.asText())) throw Problem.invalid("내 기여의 근거 커밋이 수집 기록에 없습니다.");
+      for (JsonNode sha : feature.path("commitShas")) {
+        boolean matched = false;
+        for (JsonNode commit : snapshot.commits())
+          if (sha.asText().equals(commit.path("sha").asText()))
+            for (JsonNode changed : commit.path("files"))
+              for (var source : snapshot.files())
+                for (JsonNode evidence : feature.path("evidenceIds"))
+                  if (source.id().equals(evidence.asText()) && source.path().equals(changed.path("filename").asText())
+                      && !changed.path("patch").asText().isBlank()) matched = true;
+        if (!matched) throw Problem.invalid("기여의 각 커밋이 근거 파일의 실제 변경과 연결되어야 합니다: " + sha.asText());
+      }
       Set<String> changedPaths = new HashSet<>();
       for (JsonNode sha : feature.path("commitShas"))
         for (JsonNode commit : snapshot.commits())
@@ -117,6 +133,7 @@ public class AnalysisValidator {
       if (!linkedChange)
         throw Problem.invalid("내 기여의 근거 파일이 선택한 커밋의 실제 변경과 연결되지 않습니다.");
     }
+    AnalysisGrounding.temporalClaims(payload, snapshot);
     checkEvidence(payload, files);
   }
 

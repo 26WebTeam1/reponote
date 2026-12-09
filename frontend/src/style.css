@@ -1847,3 +1847,22 @@ footer span:not(.brandmark):not(.branddot) {
 .account-actions { display:flex; align-items:center; gap:12px; margin-left:auto; }
 .account-actions .account { margin-left:0; }
 @media(max-width:650px) { .account-actions { gap:6px; } .account-actions .account { padding:8px; } }
+
+.analysis-review { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.review-heading { display: flex; align-items: center; gap: 12px; }
+.review-heading h2 { margin: 0; }
+.review-heading > span { color: #6b498c; font-weight: 700; }
+.analysis-review > p { color: var(--muted); }
+.review-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.review-card { min-width: 0; padding: 20px; border: 1px solid #ded3ec; border-radius: 12px; background: #fcfaff; }
+.review-badge { display: inline-block; padding: 4px 8px; border-radius: 5px; background: #eee5f7; color: #583478; font-size: 12px; font-weight: 700; }
+.review-card h3 { margin: 12px 0; overflow-wrap: anywhere; }
+.review-card dl { margin: 0; }
+.review-card dt { margin-top: 14px; font-size: 12px; font-weight: 700; color: #665773; }
+.review-card dd { margin: 5px 0 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.review-commits { display: flex; flex-wrap: wrap; gap: 8px; }
+.review-commits a { color: #593b80; text-decoration: underline; padding: 4px 8px; border: 1px solid #ded3ec; border-radius: 6px; font-family: monospace; }
+.review-commits a:focus-visible { outline: 2px solid #7443aa; outline-offset: 3px; }
+.review-original { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.review-original summary { cursor: pointer; }
+.review-original p { overflow-wrap: anywhere; }

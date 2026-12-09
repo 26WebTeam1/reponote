@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   BookOpen,
-  CalendarDays,
   ChevronDown,
   Search,
   Code2,
@@ -9,9 +8,7 @@ import {
   GitBranch,
   GitCommitHorizontal,
   Github,
-  Image,
   Layers3,
-  NotebookPen,
   Plus,
   ScanLine,
   ShieldCheck,
@@ -69,33 +66,11 @@ export function Header({ page, profile, onLogout, loggingOut = false }) {
     </header>
   );
 }
-export function Cover({ p }) {
-  const Icon = { image: Image, calendar: CalendarDays, journal: NotebookPen }[
-    p.art
-  ];
-  return (
-    <div className={"cover " + p.color} aria-hidden="true">
-      <div className="cover-grid" />
-      <div className="tile tile-shadow" />
-      <div className="tile tile-face">
-        <Icon size={44} strokeWidth={1.6} />
-      </div>
-      <span className="cover-tag">
-        {p.art === "image"
-          ? "IMAGE PREVIEW"
-          : p.art === "calendar"
-            ? "CALENDAR"
-            : "DEV JOURNAL"}
-      </span>
-    </div>
-  );
-}
 export function Cards({ items }) {
   return (
     <div className="cards">
       {items.map((p) => (
         <a className="project-card" href={"#/project/" + p.id} key={p.id}>
-          <Cover p={p} />
           <div className="card-body">
             <small className="owner">
               <Github size={14} />

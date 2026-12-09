@@ -11,19 +11,16 @@ import team.ft.reponote.image.dto.ImageResource;
 import team.ft.reponote.image.dto.ImageUploadResponse;
 import team.ft.reponote.image.repository.ImageContentRepository;
 import team.ft.reponote.image.repository.ImageRepository;
-import team.ft.reponote.project.repository.ProjectRepository;
 
 @Service
 public class ImageService {
   private final ImageRepository images;
   private final ImageContentRepository contents;
-  private final ProjectRepository projects;
 
   public ImageService(
-      ImageRepository images, ImageContentRepository contents, ProjectRepository projects) {
+      ImageRepository images, ImageContentRepository contents) {
     this.images = images;
     this.contents = contents;
-    this.projects = projects;
   }
 
   public Optional<String> latestUrl(long userId, String projectId, String kind) {
@@ -33,7 +30,7 @@ public class ImageService {
   @Transactional
   public ImageUploadResponse upload(long userId, MultipartFile file, String projectId)
       throws IOException {
-    if (projectId != null) projects.findOwned(userId, projectId);
+    if (projectId != null) throw Problem.invalid("이미지 업로드는 프로필 이미지에만 사용할 수 있습니다.");
     if (file.isEmpty() || file.getSize() > 5 * 1024 * 1024)
       throw Problem.invalid("5MB 이하 이미지를 선택해주세요.");
     byte[] bytes = file.getBytes();

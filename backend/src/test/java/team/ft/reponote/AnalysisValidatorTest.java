@@ -126,4 +126,17 @@ class AnalysisValidatorTest {
       assertThat(schema.validate(invalid)).isNotEmpty();
     }
   }
+  @Test void rejectsUnrelatedExtraCommitEvenWhenAnotherCommitMatches() throws Exception {
+    var payload = contributionPayload("저장소 등록 개선", "중복 요청을 확인합니다.");
+    ((com.fasterxml.jackson.databind.node.ObjectNode)payload.path("contributions").get(0))
+        .withArray("commitShas").add("unrelated");
+    var original = contributionSnapshot("+findExisting();");
+    var unrelated = json.object().put("sha", "unrelated");
+    unrelated.putArray("files").addObject().put("filename", "Other.java").put("patch", "+other();");
+    var snap = new team.ft.reponote.github.dto.RepositorySnapshot("sha", original.files(), json.read("{}"),
+        java.util.List.of(original.commits().get(0), unrelated), java.util.Map.of());
+    assertThatThrownBy(() -> new team.ft.reponote.analysis.service.AnalysisValidator(json).validate(payload, snap))
+        .hasMessageContaining("unrelated");
+  }
+
 }

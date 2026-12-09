@@ -29,9 +29,9 @@ app:
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
   token-key: ${TOKEN_ENCRYPTION_KEY:}
   ai:
-    base-url: ${AI_BASE_URL:https://api.openai.com/v1}
-    api-key: ${AI_API_KEY:}
-    model: ${AI_MODEL:gpt-4o-mini}
+    base-url: ${AI_BASE_URL:https://open.hasa.re.kr/v1}
+    api-key: ${AI_API_KEY:${OPENAIHUB_API_KEY:}}
+    model: ${AI_MODEL:qwen3-coder}
     structured: ${AI_STRUCTURED:true}
     max-output-tokens: ${AI_MAX_OUTPUT_TOKENS:8000}
   analysis:

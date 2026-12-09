@@ -119,6 +119,11 @@ public class AiAnalysis {
               contributionGroups의 각 기능 그룹을 빠짐없이 검토하세요. 분석·검증 코드의 변경도 사용자 기능과 별개로 기여에 포함할 수 있습니다.
               현재 코드에 있다는 사실만으로 이번 커밋에서 처음 구현했다고 단정하지 마세요.
               프론트와 백엔드 변경을 함께 설명하면 각 변경의 실제 커밋을 연결하세요. 수집되지 않은 파일의 변경은 확정하지 마세요.
+              contributionScopeEvidence는 commitSha·fileId·path별 변경 범위입니다. 각 기여가 인용한 SHA와 파일 ID의 쌍만 그 기여의 근거입니다.
+              저장소에 프론트 파일이 존재하거나 다른 기여가 그 파일을 인용한다는 이유로 백엔드 기여에 프론트 작업을 포함하지 마세요.
+              백엔드 DELETE API만 변경한 커밋이면 API·서비스의 삭제 처리를 설명하고, 화면의 삭제 버튼을 추가했다고 쓰지 마세요.
+              프론트 요청 코드만 바뀌었다면 서버 API를 구현했다고 쓰지 마세요. 양쪽을 수정했다면 각각의 변경 patch와 커밋을 연결하세요.
+              파일 범위가 맞아도 patch에 없는 버튼·메서드 구현까지 증명되지는 않습니다. 기능별 변경을 patch와 다시 대조하세요.
               각 commitSha마다 evidenceIds 중 실제 변경된 파일이 있어야 합니다.
               기여를 고를 때 이 목록을 먼저 읽고 같은 항목의 commitSha와 fileId를 그대로 짝지어 사용하세요.
               각 기여의 commitShas에는 실제 변경을 확인한 커밋 SHA를 연결하고,
@@ -134,6 +139,8 @@ public class AiAnalysis {
               독립된 근거가 충분하면 4~6개 항목을 목표로 하되, 적은 근거를 반복하거나 항목 수를 맞추려고 내용을 만들지 마세요.
               각 설명은 구현한 문제·처리 방식·관련 클래스나 메서드·면접에서 설명할 판단과 한계를 3~5문장으로 작성하세요.
               personal은 완료된 contributions로 확인된 변경만 사용하고, 그 외 구조 설명은 overall로 분류하세요.
+              기여 범위 검사에서 제외한 프론트·백엔드 설명을 면접 문장에 다시 넣지 마세요. 백엔드 기여에 화면·버튼 구현을 덧붙이거나 프론트 기여에 서버 구현을 덧붙이지 마세요.
+              양쪽을 본인 구현으로 설명하려면 그 기능의 contributions에 양쪽 변경 커밋과 파일 근거가 모두 있어야 합니다. 다른 기능의 프론트 근거를 가져와 정당화하지 마세요.
               측정하지 않은 성능이나 코드로 확인되지 않는 설계 의도는 사실처럼 쓰지 마세요.
               """;
         };
@@ -179,6 +186,8 @@ public class AiAnalysis {
             + json.write(schema);
     var input = json.object().put("sha", snapshot.sha());
     input.set("sqlWriteEvidence", json.tree(team.ft.reponote.analysis.service.SqlWriteEvidence.collect(snapshot)));
+    if (section == AnalysisSection.CONTRIBUTIONS || section == AnalysisSection.INTERVIEW)
+      input.set("contributionScopeEvidence", json.tree(team.ft.reponote.analysis.service.ContributionScopeEvidence.pairs(snapshot)));
     if (section == AnalysisSection.CONTRIBUTIONS || section == AnalysisSection.INTERVIEW)
       input.set("temporalEvidence", json.tree(team.ft.reponote.analysis.service.AnalysisGrounding.temporalEvidence(snapshot)));
     if (section == AnalysisSection.ARCHITECTURE)
@@ -245,6 +254,8 @@ public class AiAnalysis {
           team.ft.reponote.analysis.service.AnalysisGrounding.removeUnsupportedEdges(part, snapshot);
         if (section == AnalysisSection.CONTRIBUTIONS)
           team.ft.reponote.analysis.service.AnalysisGrounding.clarifyHistoricalDeletions(part, snapshot);
+        if (section == AnalysisSection.CONTRIBUTIONS)
+          team.ft.reponote.analysis.service.ContributionScopeEvidence.narrowContributions(part, snapshot);
         validator.validateSection(section, part, snapshot);
         if (section == AnalysisSection.CONTRIBUTIONS) {
           var missing = team.ft.reponote.analysis.service.AnalysisGrounding.uncoveredGroups(part, snapshot);

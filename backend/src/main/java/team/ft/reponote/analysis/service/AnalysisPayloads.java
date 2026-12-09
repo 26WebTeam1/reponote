@@ -49,6 +49,7 @@ public class AnalysisPayloads {
     var result = empty();
     Map<String, JsonNode> concepts = new LinkedHashMap<>(), ranges = new LinkedHashMap<>();
     Set<String> limitations = new LinkedHashSet<>();
+    Set<JsonNode> reviews = new LinkedHashSet<>();
     for (var section : AnalysisSection.values()) {
       var part = parts.get(section);
       if (part == null) continue;
@@ -67,10 +68,12 @@ public class AnalysisPayloads {
                           + r.path("concept").asText(),
                       r));
       part.path("limitations").forEach(l -> limitations.add(l.asText()));
+      part.path("reviewItems").forEach(reviews::add);
     }
     result.set("concepts", json.tree(concepts.values()));
     result.set("codeExplanations", json.tree(ranges.values()));
     result.set("limitations", json.tree(limitations));
+    if (!reviews.isEmpty()) result.set("reviewItems", json.tree(reviews));
     return result;
   }
 }

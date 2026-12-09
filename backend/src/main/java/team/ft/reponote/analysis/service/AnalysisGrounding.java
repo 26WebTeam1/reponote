@@ -54,7 +54,13 @@ public final class AnalysisGrounding {
       var single = ((com.fasterxml.jackson.databind.node.ObjectNode) graph).deepCopy();
       single.putArray("edges").add(edges.get(i));
       try { architecture(single, snapshot); }
-      catch (Problem error) { removed.add(error.getMessage()); edges.remove(i); }
+      catch (Problem error) {
+        removed.add(error.getMessage());
+        AnalysisReviewNotes.add((com.fasterxml.jackson.databind.node.ObjectNode) part, edges.get(i),
+            "아키텍처 연결 " + edges.get(i).path("source").asText() + " → " + edges.get(i).path("target").asText(),
+            error.getMessage(), "excluded", snapshot);
+        edges.remove(i);
+      }
     }
     if (!removed.isEmpty())
       ((com.fasterxml.jackson.databind.node.ObjectNode) part).withArray("limitations")

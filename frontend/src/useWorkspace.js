@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmLeave, hasUnsavedChanges } from "./unsavedChanges";
 
 const key = "reponote.workspace.v1";
 const defaults = {
@@ -34,12 +35,28 @@ export function useRoute() {
   const read = () => location.hash.replace(/^#\/?/, "") || "home";
   const [route, setRoute] = useState(read);
   useEffect(() => {
+    let acceptedHash = location.hash;
+    const beforeUnload = (event) => {
+      if (!hasUnsavedChanges()) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
     const update = () => {
+      if (location.hash === acceptedHash) return;
+      if (!confirmLeave()) {
+        history.replaceState(history.state, "", location.pathname + location.search + acceptedHash);
+        return;
+      }
+      acceptedHash = location.hash;
       setRoute(read());
       window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
+    window.addEventListener("beforeunload", beforeUnload);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("beforeunload", beforeUnload);
+    };
   }, []);
   return route;
 }

@@ -1,3 +1,4 @@
+import { confirmLeave } from "./unsavedChanges";
 import React, { useEffect, useState, useRef } from "react";
 import {
   Github,
@@ -63,7 +64,6 @@ function Profile({ profile, onDone, onRefresh, onLogout, loggingOut }) {
     <main className="narrow">
       <h1>프로필 확인</h1>
       <p>GitHub 계정 {profile.login}에 연결됐어요.</p>
-      <button className="btn soft small" disabled={loggingOut} onClick={onLogout}>로그아웃하고 다른 계정으로 연결</button>
       <form
         className="panel form"
         onSubmit={async (e) => {
@@ -96,16 +96,23 @@ function Profile({ profile, onDone, onRefresh, onLogout, loggingOut }) {
             onChange={(e) => setName(e.target.value)}
           />
         </label>
-        <label>
-          프로필 사진
+        <div className="profile-upload">
+          <span id="profile-photo-label">프로필 사진</span>
           <input
+            hidden
+            aria-labelledby="profile-photo-label"
             ref={fileInput}
             disabled={busy}
             type="file"
             accept="image/png,image/jpeg,image/gif"
-            onChange={(e) => setFile(e.target.files[0])}
+            onChange={(e) => setFile(e.target.files[0] || null)}
           />
-        </label>
+          <div className="profile-upload-controls">
+            <button type="button" className="btn soft small" disabled={busy} onClick={() => fileInput.current?.click()}>사진 선택</button>
+            <span className="profile-file-name" role="status">{file ? file.name : "선택한 파일이 없어요"}</span>
+          </div>
+          <small>PNG, JPEG, GIF · 계속하기를 누르면 저장돼요.</small>
+        </div>
         {profile.photo?.startsWith("/api/images/") && (
           <button type="button" className="btn soft" disabled={busy}
             onClick={async () => {
@@ -129,7 +136,15 @@ function Profile({ profile, onDone, onRefresh, onLogout, loggingOut }) {
         <button className="btn primary" disabled={busy || !name.trim()}>
           {busy ? "저장 중…" : "계속하기"}
         </button>
+        {profile.profileReady && (
+          <button type="button" className="btn soft" disabled={busy || loggingOut} onClick={() => navigate("home")}>
+            저장하지 않고 워크스페이스로 돌아가기
+          </button>
+        )}
       </form>
+      <div className="profile-account-switch">
+        <button className="btn soft small" disabled={loggingOut} onClick={onLogout}>로그아웃하고 다른 계정으로 연결</button>
+      </div>
     </main>
   );
 }
@@ -137,18 +152,21 @@ function RepositoryPicker({ projects, onDone, onLogout, loggingOut, login }) {
   const [items, setItems] = useState([]);
   const [selected, setSelected] = useState([]);
   const [query, setQuery] = useState("");
+  const [appliedQuery, setAppliedQuery] = useState("");
   const [page, setPage] = useState(0);
   const [more, setMore] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   async function load(next = 1) {
+    const searchQuery = next > 1 ? appliedQuery : query.trim();
     setBusy(true);
     setError("");
     try {
       const r = await request(
-        "/github/repositories?page=" + next + "&q=" + encodeURIComponent(query),
+        "/github/repositories?page=" + next + "&q=" + encodeURIComponent(searchQuery),
       );
       setItems((old) => (next === 1 ? r.items : [...old, ...r.items]));
+      setAppliedQuery(searchQuery);
       setPage(next);
       setMore(r.hasMore);
     } catch (e) {
@@ -228,10 +246,11 @@ function RepositoryPicker({ projects, onDone, onLogout, loggingOut, login }) {
                 더 보기
               </button>
             )}
-            {!busy && !items.length && (
-              <p>
-                접근 가능한 레포가 없어요. GitHub OAuth 권한과 조직의 앱 접근
-                승인 상태를 확인한 뒤 새로 불러오세요.
+            {!busy && !error && !items.length && (
+              <p role="status">
+                {appliedQuery
+                  ? `‘${appliedQuery}’에 맞는 검색 결과가 없어요. 검색어를 바꾸거나 지운 뒤 다시 검색해보세요.`
+                  : "접근 가능한 레포가 없어요. GitHub OAuth 권한과 조직의 앱 접근 승인 상태를 확인한 뒤 새로 불러오세요."}
               </p>
             )}
           </div>
@@ -306,14 +325,34 @@ function ProjectCards({ projects, refresh, onError }) {
   const [keyword, setKeyword] = useState("");
   const [searchIds, setSearchIds] = useState(null);
   const [searching, setSearching] = useState(false);
+  const searchEpoch = useRef(0);
+  useEffect(() => () => { searchEpoch.current += 1; }, []);
+  function resetSearch() {
+    searchEpoch.current += 1;
+    setKeyword("");
+    setSearchIds(null);
+    setSearching(false);
+  }
+  function changeKeyword(value) {
+    searchEpoch.current += 1;
+    setKeyword(value);
+    setSearchIds(null);
+    setSearching(false);
+  }
+  const visibleProjects = projects.filter((p) =>
+    (searchIds === null || searchIds.includes(String(p.id))) &&
+    (filter === "전체" || p.type === filter),
+  );
   async function search(e) {
     e.preventDefault();
-    if (!keyword.trim()) { setSearchIds(null); return; }
+    if (!keyword.trim()) { resetSearch(); return; }
+    const epoch = ++searchEpoch.current;
     setSearching(true);
     try {
-      setSearchIds((await projectApi.list(keyword.trim())).map((p) => String(p.id)));
-    } catch (e) { onError(e.message); }
-    finally { setSearching(false); }
+      const items = await projectApi.list(keyword.trim());
+      if (epoch === searchEpoch.current) setSearchIds(items.map((p) => String(p.id)));
+    } catch (e) { if (epoch === searchEpoch.current) onError(e.message); }
+    finally { if (epoch === searchEpoch.current) setSearching(false); }
   }
   async function remove(p) {
     if (!window.confirm(p.title + " 프로젝트와 분석·메모·이미지를 삭제할까요? 되돌릴 수 없습니다.")) return;
@@ -340,9 +379,9 @@ function ProjectCards({ projects, refresh, onError }) {
         </div>
         <form className="project-search" onSubmit={search}>
           <input type="search" aria-label="등록한 프로젝트 이름 검색" placeholder="프로젝트 이름 검색"
-            value={keyword} onChange={(e) => { setKeyword(e.target.value); if (!e.target.value.trim()) setSearchIds(null); }} />
+            value={keyword} onChange={(e) => changeKeyword(e.target.value)} />
           <button className="btn soft small" disabled={searching}>{searching ? "검색 중…" : "검색"}</button>
-          {searchIds !== null && <button type="button" className="btn soft small" onClick={() => { setKeyword(""); setSearchIds(null); }}>전체 보기</button>}
+          {(searchIds !== null || searching) && <button type="button" className="btn soft small" onClick={resetSearch}>전체 보기</button>}
         </form>
         <div className="filter-row">
           <div className="seg">
@@ -356,20 +395,29 @@ function ProjectCards({ projects, refresh, onError }) {
               </button>
             ))}
           </div>
-          <span>{projects.length}개 프로젝트</span>
+          <span aria-live="polite">{visibleProjects.length}개 프로젝트</span>
         </div>
+        {!searching && visibleProjects.length === 0 && (
+          <section className="panel project-empty" role="status">
+            <h2>{searchIds !== null
+              ? "검색 조건에 맞는 프로젝트가 없어요"
+              : filter === "전체" ? "아직 등록한 프로젝트가 없어요" : `등록한 ${filter} 프로젝트가 없어요`}</h2>
+            <p>{searchIds !== null ? "검색어를 바꾸거나 전체 프로젝트를 확인해보세요."
+              : "레포를 추가하거나 다른 유형의 프로젝트를 확인해보세요."}</p>
+            {(searchIds !== null || filter !== "전체") ? (
+              <button className="btn soft" onClick={() => { resetSearch(); setFilter("전체"); }}>전체 프로젝트 보기</button>
+            ) : <a className="btn primary" href="#/add">레포 추가</a>}
+          </section>
+        )}
         <div className="cards">
-          {projects
-            .filter((p) => searchIds === null || searchIds.includes(p.id))
-            .filter((p) => filter === "전체" || p.type === filter)
-            .map((p) => (
-              <article className="project-card" key={p.id}>
+          {visibleProjects.map((p) => (
+              <article className="project-card live-project-card" key={p.id}>
                 <div className="card-body">
                   <small>
                     {p.owner} / {p.type}
                   </small>
                   <h3>{p.title}</h3>
-                  <p>{p.description}</p>
+                  {p.description?.trim() && <p className="project-description">{p.description}</p>}
                   <p className="job-status">
                     {p.job.stage || "대기"}
                     {["RUNNING", "QUEUED"].includes(p.job.status) && (
@@ -489,7 +537,7 @@ function LiveDetail({ project, tab, fileId, rangeId, initialVersion = "", refres
     return () => { active=false; clearInterval(timer); };
   }, [project.id, project.full, version, currentJob.id, currentJob.status]);
   async function analyse() {
-    if (analysing || saving) return;
+    if (analysing || saving || !confirmLeave()) return;
     setStarting(true);
     setError("");
     try {
@@ -552,7 +600,7 @@ function LiveDetail({ project, tab, fileId, rangeId, initialVersion = "", refres
           <select
             disabled={!analysis || saving}
             value={version || analysis?.id || ""}
-            onChange={(e) => setVersion(e.target.value)}
+            onChange={(e) => { if (confirmLeave()) setVersion(e.target.value); }}
           >
             {analysis?.versions.map((v) => (
               <option key={v.id} value={v.id}>
@@ -612,15 +660,20 @@ function LiveDetail({ project, tab, fileId, rangeId, initialVersion = "", refres
 function Notes() {
   const [notes, setNotes] = useState([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
+    let active = true;
     request("/notes")
-      .then(setNotes)
-      .catch((e) => setError(e.message));
+      .then((items) => { if (active) setNotes(items); })
+      .catch((e) => { if (active) setError(e.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
   return (
     <main className="narrow">
       <h1>면접 메모</h1>
       <p>프로젝트별 분석 버전에 남긴 내 기록을 다시 읽어보세요.</p>
+      {loading && <p role="status">메모를 불러오는 중이에요…</p>}
       <ErrorMessage error={error} />
       {notes.map((note) => (
         <section
@@ -644,7 +697,13 @@ function Notes() {
           </a>
         </section>
       ))}
-      {!notes.length && !error && <p>아직 작성한 메모가 없어요.</p>}
+      {!loading && !notes.length && !error && (
+        <section className="panel notes-empty">
+          <h2>아직 작성한 메모가 없어요</h2>
+          <p>프로젝트의 기능 심화 분석에서 ‘면접 메모’를 작성해보세요. 저장한 메모를 여기에서 모아볼 수 있어요.</p>
+          <a className="btn primary" href="#/home">프로젝트 보러 가기</a>
+        </section>
+      )}
     </main>
   );
 }
@@ -658,7 +717,7 @@ export default function LiveApp() {
   const [profile, setProfile] = useState(null);
   const [loggingOut, setLoggingOut] = useState(false);
   async function logout() {
-    if (loggingOut) return;
+    if (loggingOut || !confirmLeave()) return;
     setLoggingOut(true);
     try {
       await request("/logout", {method: "POST"});

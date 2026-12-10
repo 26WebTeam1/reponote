@@ -1,3 +1,4 @@
+import { registerEditor } from "./unsavedChanges";
 import { createPortal } from "react-dom";
 import React, { useEffect, useId, useRef, useState } from "react";
 import {
@@ -264,7 +265,7 @@ function Overview({ analysis, repositoryUrl }) {
               </p>
               <div className="contribution-commit">
                 <GitCommitHorizontal size={15} />
-                {f.commit} · {f.author}
+                {f.commit}{f.author?.trim() ? ` · ${f.author}` : ""}
               </div>
               <a className="btn soft" href={"#/" + base + "/feature/" + f.id}>
                 기능 심화 분석 보기
@@ -356,6 +357,9 @@ function Editor({
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
   const current = value ?? initial;
+  const editState = useRef({ dirty: false, saving: false });
+  editState.current = { dirty: editing && draft !== current, saving };
+  useEffect(() => registerEditor(() => editState.current), []);
   return (
     <section className="editor">
       <div className="section-line">
@@ -377,6 +381,7 @@ function Editor({
         <>
           <textarea
             aria-label={title}
+            disabled={saving}
             rows={memo ? 4 : 7}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -386,14 +391,17 @@ function Editor({
               className="btn primary small"
               disabled={saving}
               onClick={async () => {
+                editState.current.saving = true;
                 setSaving(true);
                 setError("");
                 try {
                   await onSave(draft);
+                  editState.current.dirty = false;
                   setEditing(false);
                 } catch (e) {
                   setError(e.message);
                 } finally {
+                  editState.current.saving = false;
                   setSaving(false);
                 }
               }}
@@ -555,7 +563,7 @@ export function Detail({
                 <h2>근거 커밋</h2>
                 <code className="commit">{f.commit}</code>
                 <p>{f.commitSummary}</p>
-                <small>작성자 · {f.author}</small>
+                {f.author?.trim() && <small>작성자 · {f.author}</small>}
               </section>
               <section className="panel">
                 <div className="kicker">
